@@ -6,9 +6,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
 @Entity
-public class AnnonceEntity {
+public class AnnouncementEntity {
     @Id private UUID id =  UUID.randomUUID();
-    private String titre;
+    private String title;
     private String description;
 
     
@@ -29,10 +29,10 @@ public class AnnonceEntity {
     }
 
     public String getTitle() {
-        return titre;
+        return title;
     }
 
-    public void setTitle(String titre) {
-        this.titre = titre;
+    public void setTitle(String title) {
+        this.title = title;
     }
 }

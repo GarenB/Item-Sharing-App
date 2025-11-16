@@ -1,0 +1,56 @@
+package com.example.tp_m2_web.service;
+
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
+import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
+
+import com.example.tp_m2_web.domain.Announcement;
+import com.example.tp_m2_web.model.AnnouncementEntity;
+import com.example.tp_m2_web.repository.AnnouncementRepository;
+
+@Service
+public class AnnouncementService {
+    private final AnnouncementRepository repository;
+
+    public AnnouncementService(AnnouncementRepository repository) {
+        this.repository = repository;
+    }
+
+    public Announcement findById(UUID id) {
+        Assert.notNull(id, "id cannot be null");
+        return fromEntity(repository.findById(id).orElse(null));
+    }
+
+    public Iterable<Announcement> findAll() {
+        return StreamSupport
+                .stream(repository.findAll().spliterator(), false)
+                .map(entity -> fromEntity(entity))
+                .collect(Collectors.toList());
+    }
+
+    public Announcement save(Announcement announcement) {
+        Assert.notNull(announcement, "announcement cannot be null");
+        return fromEntity(repository.save(toEntity(announcement)));
+    }
+
+    public void delete(UUID id) {
+        Assert.notNull(id, "id cannot be null");
+        repository.deleteById(id);
+    }
+
+    private AnnouncementEntity toEntity(Announcement announcement) {
+        if ( announcement == null ) return null;
+        var entity = new AnnouncementEntity();
+        entity.setTitle(announcement.getTitle());
+        entity.setDescription(announcement.getDescription());
+        return entity;
+    }
+
+    private Announcement fromEntity(AnnouncementEntity entity) {
+        if ( entity == null ) return null;
+        return new Announcement(entity.getId(), entity.getTitle(), entity.getDescription());
+    }
+}
