@@ -12,7 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.tp_m2_web.dto.AnnouncementDTO;
+import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
+import com.example.tp_m2_web.dto.AnnouncementResponseDTO;
 import com.example.tp_m2_web.mapper.AnnouncementMapper;
 import com.example.tp_m2_web.service.AnnouncementService;
 
@@ -27,21 +28,23 @@ public class AnnouncementController {
     }
 
     @GetMapping
-    public Iterable<AnnouncementDTO> findAll() {
+    public Iterable<AnnouncementResponseDTO> findAll() {
         return StreamSupport.stream(service.findAll().spliterator(), false)
                 .map(AnnouncementMapper::toDTO)
                 .toList();
     }
 
+    //TODO GET ANNOUNCEMENT BY ID
+
     @PostMapping
-    public AnnouncementDTO create(@RequestBody AnnouncementDTO dto) {
+    public AnnouncementResponseDTO create(@RequestBody AnnouncementCreateDTO dto) {
         var domain = AnnouncementMapper.toDomain(dto);
         var saved = service.save(domain);
         return AnnouncementMapper.toDTO(saved);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAnnouncement(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

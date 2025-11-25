@@ -31,13 +31,12 @@ public class Announcement {
         this.title = title;
     }
 
+    public Announcement(String title, String description) {
+        this.title = title;
+        this.description = description;
+    }
+
     public Announcement(UUID id, String title, String description) {
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Le title ne peut pas être vide");
-        }
-        if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException("La description ne peut pas être vide");
-        }
         this.id = id;
         this.title = title;
         this.description = description;

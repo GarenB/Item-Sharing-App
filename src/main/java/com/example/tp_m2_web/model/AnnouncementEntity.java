@@ -3,11 +3,13 @@ package com.example.tp_m2_web.model;
 import java.util.UUID;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
 public class AnnouncementEntity {
-    @Id private UUID id =  UUID.randomUUID();
+    @Id @GeneratedValue(strategy = GenerationType.UUID) private UUID id;
     private String title;
     private String description;
 

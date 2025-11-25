@@ -1,22 +1,22 @@
 package com.example.tp_m2_web.mapper;
 
 import com.example.tp_m2_web.domain.Announcement;
-import com.example.tp_m2_web.dto.AnnouncementDTO;
+import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
+import com.example.tp_m2_web.dto.AnnouncementResponseDTO;
 
 public class AnnouncementMapper {
-    public static AnnouncementDTO toDTO(Announcement announcement) {
-        return new AnnouncementDTO(
+    public static AnnouncementResponseDTO toDTO(Announcement announcement) {
+        return new AnnouncementResponseDTO(
             announcement.getId(), 
             announcement.getTitle(), 
             announcement.getDescription()
         );
     }
 
-    public static Announcement toDomain(AnnouncementDTO dto) {
+    public static Announcement toDomain(AnnouncementCreateDTO dto) {
         return new Announcement(
-            dto.getId(),
-            dto.getTitle(),
-            dto.getDescription()
+            dto.title(),
+            dto.description()
         );
     }
 }

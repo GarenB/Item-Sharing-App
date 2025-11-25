@@ -1,5 +1,6 @@
 package com.example.tp_m2_web.service;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -19,9 +20,9 @@ public class AnnouncementService {
         this.repository = repository;
     }
 
-    public Announcement findById(UUID id) {
+    public Optional<Announcement> findById(UUID id) {
         Assert.notNull(id, "id cannot be null");
-        return fromEntity(repository.findById(id).orElse(null));
+        return repository.findById(id).map(this::fromEntity);
     }
 
     public Iterable<Announcement> findAll() {
