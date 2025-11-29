@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Announcements</title>
+</head>
+<body>
+    <h1>Announcements</h1>
+    <ul id="announcement-list">
+    </ul>
+
+    <script>
+        fetch('/api/announcements')
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById('announcement-list');
+                data.forEach(a => {
+                    const li = document.createElement('li');
+                    li.textContent = a.title + ": " + a.description;
+                    list.appendChild(li);
+                });
+            })
+            .catch(err => console.error('Error loading announcements:', err));
+    </script>
+</body>
+</html>

@@ -18,7 +18,7 @@ import com.example.tp_m2_web.mapper.AnnouncementMapper;
 import com.example.tp_m2_web.service.AnnouncementService;
 
 @RestController
-@RequestMapping("/announcements")
+@RequestMapping("/api/announcements")
 public class AnnouncementController {
 
     private final AnnouncementService service;
@@ -34,7 +34,7 @@ public class AnnouncementController {
                 .toList();
     }
 
-    //TODO GET ANNOUNCEMENT BY ID
+    // TODO GET ANNOUNCEMENT BY ID
 
     @PostMapping
     public AnnouncementResponseDTO create(@RequestBody AnnouncementCreateDTO dto) {
