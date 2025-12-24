@@ -8,9 +8,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.example.tp_m2_web.dto.ApiErrorDTO;
+import com.example.tp_m2_web.exception.UserAlreadyExistsException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -44,4 +46,8 @@ public class GlobalExceptionHandler {
         ApiErrorDTO apiError = new ApiErrorDTO(HttpStatus.BAD_REQUEST.value(), "Validation failed", errors, System.currentTimeMillis());
         return new ResponseEntity<>(apiError, HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public void handleUserAlreadyExists() {}
 }
