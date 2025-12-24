@@ -38,10 +38,11 @@ public class UserController {
     }
 
     @PostMapping
-    public UserResponseDTO create(@RequestBody @Valid UserCreateDTO dto) {
+    public ResponseEntity<UserResponseDTO> create(@RequestBody @Valid UserCreateDTO dto) {
         var domain = UserMapper.toDomain(dto);
         var saved = service.save(domain);
-        return UserMapper.toDTO(saved);
+        var userResponse = UserMapper.toDTO(saved);
+        return ResponseEntity.status(201).body(userResponse);
     }
 
     @DeleteMapping("/{id}")
