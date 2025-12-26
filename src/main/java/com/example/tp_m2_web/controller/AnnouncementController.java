@@ -36,7 +36,7 @@ public class AnnouncementController {
                 .toList();
     }
 
-    //TODO GET ANNOUNCEMENT BY ID
+    // TODO GET ANNOUNCEMENT BY ID
 
     @PostMapping
     public ResponseEntity<AnnouncementResponseDTO> create(@RequestBody @Valid AnnouncementCreateDTO dto) {

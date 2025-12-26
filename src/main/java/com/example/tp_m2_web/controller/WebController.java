@@ -20,4 +20,9 @@ public class WebController {
         model.addAttribute("announcements", announcementService.findAll());
         return "announcement-list";
     }
+
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login";
+    }
 }

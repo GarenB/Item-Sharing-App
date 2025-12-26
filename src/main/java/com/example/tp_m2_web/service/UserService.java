@@ -3,7 +3,7 @@ package com.example.tp_m2_web.service;
 import java.util.Optional;
 import java.util.UUID;
 
-
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 
@@ -14,9 +14,11 @@ import com.example.tp_m2_web.repository.UserRepository;
 @Service
 public class UserService {
     private final UserRepository repository;
+    private final PasswordEncoder encoder;
 
-    public UserService(UserRepository repository) {
+    public UserService(UserRepository repository, PasswordEncoder encoder) {
         this.repository = repository;
+        this.encoder = encoder;
     }
 
     public Optional<User> findById(UUID id) {
@@ -26,6 +28,7 @@ public class UserService {
 
     public User save(User user) {
         Assert.notNull(user, "user cannot be null");
+        user.setPassword(encoder.encode(user.getPassword()));
         return fromEntity(repository.save(toEntity(user)));
     }
 
@@ -35,7 +38,8 @@ public class UserService {
     }
 
     private UserEntity toEntity(User user) {
-        if ( user == null ) return null;
+        if (user == null)
+            return null;
         var entity = new UserEntity();
         entity.setUsername(user.getUsername());
         entity.setEmail(user.getEmail());
@@ -44,7 +48,8 @@ public class UserService {
     }
 
     private User fromEntity(UserEntity entity) {
-        if ( entity == null ) return null;
+        if (entity == null)
+            return null;
         return new User(entity.getUsername(), entity.getEmail(), entity.getPassword());
     }
 }
