@@ -1,18 +1,33 @@
 package com.example.tp_m2_web.model;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 
 @Entity
 public class AnnouncementEntity {
     @Id @GeneratedValue(strategy = GenerationType.UUID) private UUID id;
     private String title;
     private String description;
+    @Enumerated(EnumType.STRING) private Condition condition;
+    @ElementCollection private List<String> keywords;
+    private LocalDateTime publicationDate;
+    private String geoZone;
+    private boolean isDeliveryInPersonOnly;
 
+    @PrePersist
+    protected void onCreate() {
+        this.publicationDate = LocalDateTime.now();
+    }
     
     public UUID getId() {
         return id;
@@ -36,5 +51,41 @@ public class AnnouncementEntity {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public Condition getCondition() {
+        return condition;
+    }
+
+    public void setCondition(Condition condition) {
+        this.condition = condition;
+    }
+
+    public List<String> getKeywords() {
+        return keywords;
+    }
+
+    public void setKeywords(List<String> keywords) {
+        this.keywords = keywords;
+    }
+
+    public LocalDateTime getPublicationDate() {
+        return publicationDate;
+    }
+
+    public String getGeoZone() {
+        return geoZone;
+    }
+
+    public void setGeoZone(String geoZone) {
+        this.geoZone = geoZone;
+    }
+
+    public boolean isDeliveryInPersonOnly() {
+        return isDeliveryInPersonOnly;
+    }
+
+    public void setDeliveryInPersonOnly(boolean isDeliveryInPersonOnly) {
+        this.isDeliveryInPersonOnly = isDeliveryInPersonOnly;
     }
 }

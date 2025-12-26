@@ -1,26 +1,195 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <title>Announcements</title>
-</head>
-<body>
-    <h1>Announcements</h1>
-    <ul id="announcement-list">
-    </ul>
 
-    <script>
-        fetch('/api/announcements')
-            .then(response => response.json())
-            .then(data => {
-                const list = document.getElementById('announcement-list');
-                data.forEach(a => {
-                    const li = document.createElement('li');
-                    li.textContent = a.title + ": " + a.description;
-                    list.appendChild(li);
-                });
-            })
-            .catch(err => console.error('Error loading announcements:', err));
-    </script>
-</body>
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        --card-bg: rgba(255, 255, 255, 0.08);
+        --card-border: rgba(255, 255, 255, 0.15);
+        --text-main: #ffffff;
+        --text-muted: #cbd5e1;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-main);
+        padding: 4rem 2rem;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 3rem;
+        letter-spacing: -0.04em;
+      }
+
+      .announcements {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2rem;
+      }
+
+      .card {
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-radius: 20px;
+        padding: 1.8rem;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        transition: transform 0.35s ease, box-shadow 0.35s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      .card-header {
+        margin-bottom: 1rem;
+      }
+
+      .title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .condition {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.3rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .description {
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin: 1rem 0 1.4rem;
+        font-size: 1rem;
+      }
+
+      .meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem 1rem;
+        font-size: 0.85rem;
+      }
+
+      .meta span {
+        color: var(--text-muted);
+      }
+
+      .meta strong {
+        display: block;
+        font-weight: 500;
+        color: var(--text-main);
+      }
+
+      .keywords {
+        grid-column: span 2;
+      }
+
+      .footer {
+        margin-top: 1.2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--card-border);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .badge {
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        background: rgba(16, 185, 129, 0.15);
+        color: #00ffaaff;
+      }
+
+      .badge.false {
+        background: rgba(233, 239, 68, 0.15);
+        color: #e6ef44ff;
+      }
+
+      @media (max-width: 600px) {
+        h1 {
+          font-size: 2.3rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Announcements</h1>
+
+    <div class="announcements">
+      <div class="card" th:each="a : ${announcements}">
+        <div class="card-header">
+          <h2 class="title" th:text="${a.title}"></h2>
+          <span class="condition" th:text="${a.condition.label}"></span>
+        </div>
+
+        <p class="description" th:text="${a.description}"></p>
+
+        <div class="meta">
+          <div>
+            <span>Geographic Zone</span>
+            <strong th:text="${a.geoZone}"></strong>
+          </div>
+
+          <div>
+            <span>Publication Date</span>
+            <strong
+              th:text="${#temporals.format(a.publicationDate, 'dd/MM/yyyy HH:mm')}"
+            ></strong>
+          </div>
+
+          <div class="keywords">
+            <span>Keywords</span>
+            <strong th:text="${#strings.arrayJoin(a.keywords, ', ')}"></strong>
+          </div>
+        </div>
+
+        <div class="footer">
+          <span>Delivery</span>
+          <span
+            class="badge"
+            th:classappend="${a.deliveryInPersonOnly} ? '' : ' false'"
+            th:text="${a.deliveryInPersonOnly} ? 'In Person' : 'Shipped'"
+          ></span>
+        </div>
+      </div>
+    </div>
+  </body>
 </html>
