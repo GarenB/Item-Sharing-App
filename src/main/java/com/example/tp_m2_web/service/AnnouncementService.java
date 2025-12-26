@@ -47,11 +47,15 @@ public class AnnouncementService {
         var entity = new AnnouncementEntity();
         entity.setTitle(announcement.getTitle());
         entity.setDescription(announcement.getDescription());
+        entity.setCondition(announcement.getCondition());
+        entity.setKeywords(announcement.getKeywords());
+        entity.setGeoZone(announcement.getGeoZone());
+        entity.setDeliveryInPersonOnly(announcement.isDeliveryInPersonOnly());
         return entity;
     }
 
     private Announcement fromEntity(AnnouncementEntity entity) {
         if ( entity == null ) return null;
-        return new Announcement(entity.getId(), entity.getTitle(), entity.getDescription());
+        return new Announcement(entity.getId(), entity.getTitle(), entity.getDescription(), entity.getCondition(), entity.getKeywords(), entity.getPublicationDate(), entity.getGeoZone(), entity.isDeliveryInPersonOnly());
     }
 }

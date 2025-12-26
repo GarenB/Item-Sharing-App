@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Announcements</title>
+  </head>
+  <body>
+    <h1>Announcements</h1>
+
+    <ul>
+      <li th:each="a : ${announcements}">
+        <strong th:text="${a.title}"></strong> :
+        <span th:text="${a.description}"></span><br />
+
+        Condition:
+        <span th:text="${a.condition.label}"></span><br />
+
+        Keywords:
+        <span th:text="${#strings.arrayJoin(a.keywords, ', ')}"></span><br />
+
+        Geographic Zone:
+        <span th:text="${a.geoZone}"></span><br />
+
+        Publication Date:
+        <span
+          th:text="${#temporals.format(a.publicationDate, 'dd/MM/yyyy HH:mm')}"
+        ></span
+        ><br />
+
+        Delivery In Person Only:
+        <span th:text="${a.deliveryInPersonOnly}"></span>
+      </li>
+    </ul>
+  </body>
+</html>

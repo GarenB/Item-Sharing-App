@@ -17,8 +17,10 @@ import com.example.tp_m2_web.dto.AnnouncementResponseDTO;
 import com.example.tp_m2_web.mapper.AnnouncementMapper;
 import com.example.tp_m2_web.service.AnnouncementService;
 
+import jakarta.validation.Valid;
+
 @RestController
-@RequestMapping("/announcements")
+@RequestMapping("/api/announcements")
 public class AnnouncementController {
 
     private final AnnouncementService service;
@@ -37,10 +39,11 @@ public class AnnouncementController {
     //TODO GET ANNOUNCEMENT BY ID
 
     @PostMapping
-    public AnnouncementResponseDTO create(@RequestBody AnnouncementCreateDTO dto) {
+    public ResponseEntity<AnnouncementResponseDTO> create(@RequestBody @Valid AnnouncementCreateDTO dto) {
         var domain = AnnouncementMapper.toDomain(dto);
         var saved = service.save(domain);
-        return AnnouncementMapper.toDTO(saved);
+        var announcementResponse = AnnouncementMapper.toDTO(saved);
+        return ResponseEntity.status(201).body(announcementResponse);
     }
 
     @DeleteMapping("/{id}")

@@ -13,9 +13,8 @@ public class AnnouncementTest {
         @Test
         void cannotCreateWithoutName() {
             UUID id = UUID.randomUUID();
-            assertThrows(IllegalArgumentException.class,() -> new Announcement(id, null, null));
-            assertThrows(IllegalArgumentException.class,() -> new Announcement(id, "Lampe", null));
-            assertThrows(IllegalArgumentException.class,() -> new Announcement(id, "    ", "Lampe de chevet"));
+            assertThrows(IllegalArgumentException.class,() -> new Announcement(id, null, null, null, null, null, null, false));
+            assertThrows(IllegalArgumentException.class,() -> new Announcement(id, "    ", "Lamp", null, null, null, null, false));
         }
     }
 

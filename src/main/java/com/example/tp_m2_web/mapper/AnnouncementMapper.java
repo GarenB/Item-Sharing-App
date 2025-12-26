@@ -9,14 +9,24 @@ public class AnnouncementMapper {
         return new AnnouncementResponseDTO(
             announcement.getId(), 
             announcement.getTitle(), 
-            announcement.getDescription()
+            announcement.getDescription(),
+            announcement.getCondition(),
+            announcement.getKeywords(),
+            announcement.getPublicationDate(),
+            announcement.getGeoZone(),
+            announcement.isDeliveryInPersonOnly()
         );
     }
 
     public static Announcement toDomain(AnnouncementCreateDTO dto) {
         return new Announcement(
             dto.title(),
-            dto.description()
+            dto.description(),
+            dto.condition(),
+            dto.keywords(),
+            dto.publicationDate(),
+            dto.geoZone(),
+            dto.isDeliveryInPersonOnly()
         );
     }
 }
