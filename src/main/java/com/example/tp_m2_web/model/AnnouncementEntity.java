@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -23,6 +24,7 @@ public class AnnouncementEntity {
     private LocalDateTime publicationDate;
     private String geoZone;
     private boolean isDeliveryInPersonOnly;
+    @Column(nullable = false) private UUID userId;
 
     @PrePersist
     protected void onCreate() {
@@ -87,5 +89,13 @@ public class AnnouncementEntity {
 
     public void setDeliveryInPersonOnly(boolean isDeliveryInPersonOnly) {
         this.isDeliveryInPersonOnly = isDeliveryInPersonOnly;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 }

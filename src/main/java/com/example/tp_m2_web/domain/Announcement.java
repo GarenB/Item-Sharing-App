@@ -15,6 +15,7 @@ public class Announcement {
     private LocalDateTime publicationDate;
     private String geoZone;
     private boolean isDeliveryInPersonOnly;
+    private UUID userId;
     
     public UUID getId() {
         return id;
@@ -80,7 +81,15 @@ public class Announcement {
         this.isDeliveryInPersonOnly = isDeliveryInPersonOnly;
     }
 
-    public Announcement(String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPersonOnly) {
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public void setUserId(UUID userId) {
+        this.userId = userId;
+    }
+
+    public Announcement(String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPersonOnly, UUID userId) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("title cannot be null or blank");
         }
@@ -91,9 +100,10 @@ public class Announcement {
         this.publicationDate = publicationDate;
         this.geoZone = geoZone;
         this.isDeliveryInPersonOnly = isDeliveryInPersonOnly;
+        this.userId = userId;
     }
 
-    public Announcement(UUID id, String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPersonOnly) {
+    public Announcement(UUID id, String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPersonOnly, UUID userId) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("title cannot be null or blank");
         }
@@ -105,5 +115,6 @@ public class Announcement {
         this.publicationDate = publicationDate;
         this.geoZone = geoZone;
         this.isDeliveryInPersonOnly = isDeliveryInPersonOnly;
+        this.userId = userId;
     }
 }

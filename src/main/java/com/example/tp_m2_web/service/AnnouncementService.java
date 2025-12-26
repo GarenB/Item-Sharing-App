@@ -51,11 +51,12 @@ public class AnnouncementService {
         entity.setKeywords(announcement.getKeywords());
         entity.setGeoZone(announcement.getGeoZone());
         entity.setDeliveryInPersonOnly(announcement.isDeliveryInPersonOnly());
+        entity.setUserId(announcement.getUserId());
         return entity;
     }
 
     private Announcement fromEntity(AnnouncementEntity entity) {
         if ( entity == null ) return null;
-        return new Announcement(entity.getId(), entity.getTitle(), entity.getDescription(), entity.getCondition(), entity.getKeywords(), entity.getPublicationDate(), entity.getGeoZone(), entity.isDeliveryInPersonOnly());
+        return new Announcement(entity.getId(), entity.getTitle(), entity.getDescription(), entity.getCondition(), entity.getKeywords(), entity.getPublicationDate(), entity.getGeoZone(), entity.isDeliveryInPersonOnly(), entity.getUserId());
     }
 }
