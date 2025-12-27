@@ -14,7 +14,7 @@ public class Announcement {
     private List<String> keywords;
     private LocalDateTime publicationDate;
     private String geoZone;
-    private boolean isDeliveryInPersonOnly;
+    private boolean isDeliveryInPerson;
     private UUID userId;
     
     public UUID getId() {
@@ -73,12 +73,12 @@ public class Announcement {
         this.geoZone = geoZone;
     }
 
-    public boolean isDeliveryInPersonOnly() {
-        return isDeliveryInPersonOnly;
+    public boolean isDeliveryInPerson() {
+        return isDeliveryInPerson;
     }
 
-    public void setDeliveryInPersonOnly(boolean isDeliveryInPersonOnly) {
-        this.isDeliveryInPersonOnly = isDeliveryInPersonOnly;
+    public void setDeliveryInPerson(boolean isDeliveryInPerson) {
+        this.isDeliveryInPerson = isDeliveryInPerson;
     }
 
     public UUID getUserId() {
@@ -92,7 +92,7 @@ public class Announcement {
     public Announcement() {
     }
 
-    public Announcement(String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPersonOnly, UUID userId) {
+    public Announcement(String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPerson, UUID userId) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("title cannot be null or blank");
         }
@@ -102,11 +102,11 @@ public class Announcement {
         this.keywords = keywords;
         this.publicationDate = publicationDate;
         this.geoZone = geoZone;
-        this.isDeliveryInPersonOnly = isDeliveryInPersonOnly;
+        this.isDeliveryInPerson = isDeliveryInPerson;
         this.userId = userId;
     }
 
-    public Announcement(UUID id, String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPersonOnly, UUID userId) {
+    public Announcement(UUID id, String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPerson, UUID userId) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("title cannot be null or blank");
         }
@@ -117,7 +117,7 @@ public class Announcement {
         this.keywords = keywords;
         this.publicationDate = publicationDate;
         this.geoZone = geoZone;
-        this.isDeliveryInPersonOnly = isDeliveryInPersonOnly;
+        this.isDeliveryInPerson = isDeliveryInPerson;
         this.userId = userId;
     }
 }

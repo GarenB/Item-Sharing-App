@@ -14,7 +14,7 @@ public class AnnouncementMapper {
             announcement.getKeywords(),
             announcement.getPublicationDate(),
             announcement.getGeoZone(),
-            announcement.isDeliveryInPersonOnly(),
+            announcement.isDeliveryInPerson(),
             announcement.getUserId()
         );
     }
@@ -27,7 +27,7 @@ public class AnnouncementMapper {
             dto.keywords(),
             dto.publicationDate(),
             dto.geoZone(),
-            dto.isDeliveryInPersonOnly(),
+            dto.isDeliveryInPerson(),
             null
         );
     }

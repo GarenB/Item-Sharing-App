@@ -229,7 +229,7 @@
 
         <div class="form-group">
           <label>Delivery</label>
-          <select name="deliveryInPersonOnly" id="deliveryInPersonOnly">
+          <select name="deliveryInPerson" id="deliveryInPerson">
             <option value="true">In Person</option>
             <option value="false">Shipped</option>
           </select>
@@ -279,8 +279,8 @@
             description: document.getElementById("description").value,
             condition: document.getElementById("condition").value,
             geoZone: document.getElementById("geoZone").value,
-            deliveryInPersonOnly:
-              document.getElementById("deliveryInPersonOnly").value === "true",
+            deliveryInPerson:
+              document.getElementById("deliveryInPerson").value === "true",
             keywords: keywords,
           };
 

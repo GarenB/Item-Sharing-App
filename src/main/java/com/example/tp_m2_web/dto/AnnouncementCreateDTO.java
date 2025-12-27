@@ -18,5 +18,5 @@ public record AnnouncementCreateDTO(
         List<String> keywords,
         LocalDateTime publicationDate,
         String geoZone,
-        boolean isDeliveryInPersonOnly
+        boolean isDeliveryInPerson
 ) {}
