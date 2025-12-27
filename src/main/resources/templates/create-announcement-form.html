@@ -154,6 +154,29 @@
           font-size: 2.3rem;
         }
       }
+      .keyword-row {
+        display: flex;
+        gap: 0.6rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .keyword-input {
+        flex: 1;
+      }
+
+      .remove-keyword {
+        background: transparent;
+        border: 1px solid var(--card-border);
+        color: var(--text-muted);
+        border-radius: 10px;
+        padding: 0 0.7rem;
+        cursor: pointer;
+      }
+
+      .remove-keyword:hover {
+        border-color: rgba(239, 68, 68, 0.6);
+        color: #ef4444;
+      }
     </style>
   </head>
 
@@ -190,8 +213,18 @@
         </div>
 
         <div class="form-group">
-          <label>Keywords (comma separated)</label>
-          <input type="text" name="keywords" id="keywords" />
+          <label>Keywords</label>
+
+          <div id="keywords-container"></div>
+
+          <button
+            type="button"
+            id="addKeywordBtn"
+            class="btn secondary"
+            style="margin-top: 0.6rem"
+          >
+            + Add keyword
+          </button>
         </div>
 
         <div class="form-group">
@@ -212,14 +245,34 @@
     <script>
       document.addEventListener("DOMContentLoaded", () => {
         const form = document.getElementById("announcementForm");
+        const addKeywordBtn = document.getElementById("addKeywordBtn");
+        const keywordsContainer = document.getElementById("keywords-container");
 
-        if (!form) {
-          console.error("announcementForm not found");
-          return;
-        }
+        addKeywordBtn.addEventListener("click", () => {
+          const row = document.createElement("div");
+          row.className = "keyword-row";
 
+          row.innerHTML = `
+        <input type="text" class="keyword-input" placeholder="Enter keyword" />
+        <button type="button" class="remove-keyword">✕</button>
+      `;
+
+          row.querySelector(".remove-keyword").addEventListener("click", () => {
+            row.remove();
+          });
+
+          keywordsContainer.appendChild(row);
+        });
+
+        // Submit form
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
+
+          const keywords = Array.from(
+            document.querySelectorAll(".keyword-input")
+          )
+            .map((input) => input.value.trim())
+            .filter(Boolean);
 
           const data = {
             title: document.getElementById("title").value,
@@ -228,11 +281,7 @@
             geoZone: document.getElementById("geoZone").value,
             deliveryInPersonOnly:
               document.getElementById("deliveryInPersonOnly").value === "true",
-            keywords: document
-              .getElementById("keywords")
-              .value.split(",")
-              .map((k) => k.trim())
-              .filter(Boolean),
+            keywords: keywords,
           };
 
           const res = await fetch("/api/announcements", {
