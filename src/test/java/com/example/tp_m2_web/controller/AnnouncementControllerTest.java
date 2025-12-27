@@ -1,6 +1,7 @@
 package com.example.tp_m2_web.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -12,18 +13,23 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
 import com.example.tp_m2_web.model.Condition;
+import com.example.tp_m2_web.model.UserEntity;
+import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.AnnouncementService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @WebMvcTest(AnnouncementController.class)
+@AutoConfigureMockMvc(addFilters = false)
 public class AnnouncementControllerTest {
 
     @Autowired
@@ -35,10 +41,20 @@ public class AnnouncementControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @MockitoBean
+    private UserRepository userRepository;
+
+    private UserEntity mockUser() {
+        return new UserEntity("testuser", "test@example.com", "password");
+    }
+
+
     @Nested
     class Create {
         @Test
+        @WithMockUser(username = "testuser")
         void mustReturn201WhenAnnouncementIsCreated() throws Exception {
+            var user = mockUser();
             var announcement = new AnnouncementCreateDTO(
                 "Lamp",
                 "Lamp description",
@@ -49,6 +65,7 @@ public class AnnouncementControllerTest {
                 true
             );
             var json = objectMapper.writeValueAsString(announcement);
+            when(userRepository.findByUsername(anyString())).thenReturn(java.util.Optional.of(user));
             when(service.save(any())).thenReturn(Mockito.mock(Announcement.class));
 
             mockMvc.perform(post("/api/announcements")

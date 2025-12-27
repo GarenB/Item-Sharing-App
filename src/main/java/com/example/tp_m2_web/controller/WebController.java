@@ -1,25 +1,40 @@
 package com.example.tp_m2_web.controller;
 
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.model.Condition;
+import com.example.tp_m2_web.model.UserEntity;
+import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.AnnouncementService;
 
 @Controller
 public class WebController {
 
     private final AnnouncementService announcementService;
+    private final UserRepository userRepository;
 
-    public WebController(AnnouncementService announcementService) {
+    public WebController(AnnouncementService announcementService, UserRepository userRepository) {
         this.announcementService = announcementService;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/announcements")
     public String announcementsPage(Model model) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        UserEntity user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
         model.addAttribute("announcements", announcementService.findAll());
+        model.addAttribute("currentUserId", user.getId());
         return "announcement-list";
     }
 
@@ -29,6 +44,14 @@ public class WebController {
         model.addAttribute("conditions", Condition.values());
         return "create-announcement-form";
     }
+    @GetMapping("/announcements/edit/{id}")
+        public String editAnnouncementForm(@PathVariable("id") UUID id, Model model) {
+            Announcement announcement = announcementService.findById(id)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found"));
+            model.addAttribute("announcement", announcement);
+            model.addAttribute("conditions", Condition.values());
+            return "edit-announcement-form";
+        }
     @GetMapping("/login")
     public String loginPage() {
         return "login";

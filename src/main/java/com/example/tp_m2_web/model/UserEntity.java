@@ -39,4 +39,12 @@ public class UserEntity {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    public UserEntity() {}
+
+    public UserEntity(String username, String email, String password) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
+    }
 }

@@ -183,6 +183,23 @@
 
     <div class="announcements">
       <div class="card" th:each="a : ${announcements}">
+        <div
+          th:if="${a.userId == currentUserId}"
+          style="
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+          "
+        >
+          <a
+            th:href="@{'/announcements/edit/' + ${a.id}}"
+            class="add-btn"
+            style="padding: 0.3rem 0.7rem; font-size: 0.8rem"
+            >Edit</a
+          >
+        </div>
         <div class="card-header">
           <h2 class="title" th:text="${a.title}"></h2>
           <span class="condition" th:text="${a.condition.label}"></span>
@@ -213,8 +230,8 @@
           <span>Delivery</span>
           <span
             class="badge"
-            th:classappend="${a.deliveryInPersonOnly} ? '' : ' false'"
-            th:text="${a.deliveryInPersonOnly} ? 'In Person' : 'Shipped'"
+            th:classappend="${a.deliveryInPerson} ? '' : ' false'"
+            th:text="${a.deliveryInPerson} ? 'In Person' : 'Shipped'"
           ></span>
         </div>
       </div>

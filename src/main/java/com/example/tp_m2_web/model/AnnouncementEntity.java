@@ -75,6 +75,10 @@ public class AnnouncementEntity {
         return publicationDate;
     }
 
+    public void setPublicationDate(LocalDateTime publicationDate) {
+        this.publicationDate = publicationDate;
+    }
+
     public String getGeoZone() {
         return geoZone;
     }

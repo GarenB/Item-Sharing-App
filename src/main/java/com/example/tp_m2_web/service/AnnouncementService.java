@@ -45,6 +45,7 @@ public class AnnouncementService {
     private AnnouncementEntity toEntity(Announcement announcement) {
         if ( announcement == null ) return null;
         var entity = new AnnouncementEntity();
+        entity.setId(announcement.getId());
         entity.setTitle(announcement.getTitle());
         entity.setDescription(announcement.getDescription());
         entity.setCondition(announcement.getCondition());
@@ -52,6 +53,7 @@ public class AnnouncementService {
         entity.setGeoZone(announcement.getGeoZone());
         entity.setDeliveryInPerson(announcement.isDeliveryInPerson());
         entity.setUserId(announcement.getUserId());
+        entity.setPublicationDate(announcement.getPublicationDate());
         return entity;
     }
 

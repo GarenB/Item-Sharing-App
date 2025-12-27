@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit Announcement</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        --card-bg: rgba(255, 255, 255, 0.08);
+        --card-border: rgba(255, 255, 255, 0.15);
+        --text-main: #ffffff;
+        --text-muted: #cbd5e1;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-main);
+        padding: 4rem 2rem;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: rgba(56, 189, 248, 0.6);
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
+      }
+
+      .form-wrapper {
+        width: 100%;
+        max-width: 720px;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 2.5rem;
+        letter-spacing: -0.04em;
+      }
+
+      .card {
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-radius: 20px;
+        padding: 2rem;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      .form-group {
+        margin-bottom: 1.4rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin-bottom: 0.4rem;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 0.8rem;
+        border-radius: 12px;
+        border: 1px solid var(--card-border);
+        background: transparent;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.95rem;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: #94a3b8;
+      }
+
+      select option {
+        color: #0f172a;
+      }
+
+      .actions {
+        margin-top: 2rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+      }
+
+      .btn {
+        padding: 0.7rem 1.6rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: #0f172a;
+        box-shadow: 0 5px 25px rgba(56, 189, 248, 0.35);
+      }
+
+      .btn.primary:hover {
+        box-shadow: 0 5px 35px rgba(56, 189, 248, 0.55);
+      }
+
+      .btn.secondary {
+        background: transparent;
+        border: 1px solid var(--card-border);
+        color: var(--text-muted);
+      }
+
+      .btn.secondary:hover {
+        border: 1px solid rgba(188, 174, 174, 0.55);
+      }
+
+      @media (max-width: 600px) {
+        h1 {
+          font-size: 2.3rem;
+        }
+      }
+      .keyword-row {
+        display: flex;
+        gap: 0.6rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .keyword-input {
+        flex: 1;
+      }
+
+      .remove-keyword {
+        background: transparent;
+        border: 1px solid var(--card-border);
+        color: var(--text-muted);
+        border-radius: 10px;
+        padding: 0 0.7rem;
+        cursor: pointer;
+      }
+
+      .remove-keyword:hover {
+        border-color: rgba(239, 68, 68, 0.6);
+        color: #ef4444;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="form-wrapper">
+      <h1>Edit Announcement</h1>
+
+      <form class="card" method="post" id="announcementForm">
+        <input
+          type="hidden"
+          id="announcementId"
+          th:value="${announcement.id}"
+        />
+
+        <div class="form-group">
+          <label>Title</label>
+          <input
+            type="text"
+            name="title"
+            id="title"
+            th:value="${announcement.title}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea
+            name="description"
+            id="description"
+            required
+            th:text="${announcement.description}"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="condition">Condition</label>
+          <select id="condition" name="condition" required>
+            <option value="" disabled>Choose a condition</option>
+            <option
+              th:each="condition : ${conditions}"
+              th:value="${condition.name()}"
+              th:text="${condition.label}"
+              th:selected="${condition.name() == announcement.condition.name()}"
+            ></option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Geographic Zone</label>
+          <input
+            type="text"
+            name="geoZone"
+            id="geoZone"
+            th:value="${announcement.geoZone}"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Keywords</label>
+          <div id="keywords-container">
+            <div class="keyword-row" th:each="kw : ${announcement.keywords}">
+              <input type="text" class="keyword-input" th:value="${kw}" />
+              <button type="button" class="remove-keyword">✕</button>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="addKeywordBtn"
+            class="btn secondary"
+            style="margin-top: 0.6rem"
+          >
+            + Add keyword
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label>Delivery</label>
+          <select name="deliveryInPerson" id="deliveryInPerson">
+            <option value="true" th:selected="${announcement.deliveryInPerson}">
+              In Person
+            </option>
+            <option
+              value="false"
+              th:selected="${!announcement.deliveryInPerson}"
+            >
+              Shipped
+            </option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <a href="/announcements" class="btn secondary">Cancel</a>
+          <button type="submit" class="btn primary">Update Announcement</button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("announcementForm");
+        const addKeywordBtn = document.getElementById("addKeywordBtn");
+        const keywordsContainer = document.getElementById("keywords-container");
+
+        addKeywordBtn.addEventListener("click", () => {
+          const row = document.createElement("div");
+          row.className = "keyword-row";
+          row.innerHTML = `
+            <input type="text" class="keyword-input" placeholder="Enter keyword" />
+            <button type="button" class="remove-keyword">✕</button>
+          `;
+          row
+            .querySelector(".remove-keyword")
+            .addEventListener("click", () => row.remove());
+          keywordsContainer.appendChild(row);
+        });
+
+        document.querySelectorAll(".remove-keyword").forEach((btn) => {
+          btn.addEventListener("click", (e) =>
+            e.target.closest(".keyword-row").remove()
+          );
+        });
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const keywords = Array.from(
+            document.querySelectorAll(".keyword-input")
+          )
+            .map((input) => input.value.trim())
+            .filter(Boolean);
+
+          const data = {
+            id: document.getElementById("announcementId").value,
+            title: document.getElementById("title").value,
+            description: document.getElementById("description").value,
+            condition: document.getElementById("condition").value,
+            geoZone: document.getElementById("geoZone").value,
+            deliveryInPerson:
+              document.getElementById("deliveryInPerson").value === "true",
+            keywords: keywords,
+          };
+
+          const res = await fetch(`/api/announcements/${data.id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          if (res.ok) {
+            window.location.href = "/announcements";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
