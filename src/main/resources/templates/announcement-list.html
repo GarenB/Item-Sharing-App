@@ -147,11 +147,39 @@
           font-size: 2.3rem;
         }
       }
+
+      .actions {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .add-btn {
+        padding: 0.8rem 1.6rem;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #0f172a;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        box-shadow: 0 5px 25px rgba(56, 189, 248, 0.35);
+      }
+
+      .add-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 35px rgba(56, 189, 248, 0.55);
+      }
     </style>
   </head>
 
   <body>
     <h1>Announcements</h1>
+    <div class="actions">
+      <a th:href="@{/announcements/new}" class="add-btn">
+        + Add Announcement
+      </a>
+    </div>
 
     <div class="announcements">
       <div class="card" th:each="a : ${announcements}">

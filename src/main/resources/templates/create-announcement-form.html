@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Add Announcement</title>
+
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        --card-bg: rgba(255, 255, 255, 0.08);
+        --card-border: rgba(255, 255, 255, 0.15);
+        --text-main: #ffffff;
+        --text-muted: #cbd5e1;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-main);
+        padding: 4rem 2rem;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: rgba(56, 189, 248, 0.6);
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
+      }
+
+      .form-wrapper {
+        width: 100%;
+        max-width: 720px;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 2.5rem;
+        letter-spacing: -0.04em;
+      }
+
+      .card {
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-radius: 20px;
+        padding: 2rem;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      .form-group {
+        margin-bottom: 1.4rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin-bottom: 0.4rem;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 0.8rem;
+        border-radius: 12px;
+        border: 1px solid var(--card-border);
+        background: transparent;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.95rem;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: #94a3b8;
+      }
+
+      select option {
+        color: #0f172a;
+      }
+
+      .actions {
+        margin-top: 2rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+      }
+
+      .btn {
+        padding: 0.7rem 1.6rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: #0f172a;
+        box-shadow: 0 5px 25px rgba(56, 189, 248, 0.35);
+      }
+
+      .btn.primary:hover {
+        box-shadow: 0 5px 35px rgba(56, 189, 248, 0.55);
+      }
+
+      .btn.secondary {
+        background: transparent;
+        border: 1px solid var(--card-border);
+        color: var(--text-muted);
+      }
+
+      .btn.secondary:hover {
+        border: 1px solid rgba(188, 174, 174, 0.55);
+      }
+
+      @media (max-width: 600px) {
+        h1 {
+          font-size: 2.3rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="form-wrapper">
+      <h1>Add Announcement</h1>
+
+      <form class="card" method="post" id="announcementForm">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" name="title" id="title" required />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" id="description" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="condition">Condition</label>
+          <select id="condition" name="condition" required>
+            <option value="" disabled selected>Choose a condition</option>
+            <option
+              th:each="condition : ${conditions}"
+              th:value="${condition.name()}"
+              th:text="${condition.label}"
+            ></option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Geographic Zone</label>
+          <input type="text" name="geoZone" id="geoZone" />
+        </div>
+
+        <div class="form-group">
+          <label>Keywords (comma separated)</label>
+          <input type="text" name="keywords" id="keywords" />
+        </div>
+
+        <div class="form-group">
+          <label>Delivery</label>
+          <select name="deliveryInPersonOnly" id="deliveryInPersonOnly">
+            <option value="true">In Person</option>
+            <option value="false">Shipped</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <a href="/announcements" class="btn secondary">Cancel</a>
+          <button type="submit" class="btn primary">Save Announcement</button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("announcementForm");
+
+        if (!form) {
+          console.error("announcementForm not found");
+          return;
+        }
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const data = {
+            title: document.getElementById("title").value,
+            description: document.getElementById("description").value,
+            condition: document.getElementById("condition").value,
+            geoZone: document.getElementById("geoZone").value,
+            deliveryInPersonOnly:
+              document.getElementById("deliveryInPersonOnly").value === "true",
+            keywords: document
+              .getElementById("keywords")
+              .value.split(",")
+              .map((k) => k.trim())
+              .filter(Boolean),
+          };
+
+          const res = await fetch("/api/announcements", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          if (res.ok) {
+            window.location.href = "/announcements";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -89,6 +89,9 @@ public class Announcement {
         this.userId = userId;
     }
 
+    public Announcement() {
+    }
+
     public Announcement(String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPersonOnly, UUID userId) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("title cannot be null or blank");
