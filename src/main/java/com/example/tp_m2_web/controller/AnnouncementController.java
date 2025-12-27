@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
 import com.example.tp_m2_web.dto.AnnouncementResponseDTO;
 import com.example.tp_m2_web.mapper.AnnouncementMapper;
@@ -35,6 +36,22 @@ public class AnnouncementController {
     public AnnouncementController(AnnouncementService service, UserRepository userRepository) {
         this.service = service;
         this.userRepository = userRepository;
+    }
+
+    private Announcement verifyOwnership(UUID id) {
+        var existing = service.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found"));
+
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        UserEntity user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+
+        if (!existing.getUserId().equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to modify this announcement");
+        }
+
+        return existing;
     }
 
     @GetMapping
@@ -62,17 +79,7 @@ public class AnnouncementController {
 
     @PutMapping("/{id}")
     public ResponseEntity<AnnouncementResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid AnnouncementCreateDTO dto) {
-        var existing = service.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found"));
-
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        UserEntity user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
-
-        if (!existing.getUserId().equals(user.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to edit this announcement");
-        }        
+        var existing = verifyOwnership(id);      
 
         existing.setId(id);
         existing.setTitle(dto.title());
@@ -89,6 +96,7 @@ public class AnnouncementController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        verifyOwnership(id);
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

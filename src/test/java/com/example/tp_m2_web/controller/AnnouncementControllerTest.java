@@ -47,8 +47,6 @@ public class AnnouncementControllerTest {
     private UserEntity mockUser() {
         return new UserEntity("testuser", "test@example.com", "password");
     }
-
-
     @Nested
     class Create {
         @Test
