@@ -59,6 +59,17 @@ public class AnnouncementService {
 
     private Announcement fromEntity(AnnouncementEntity entity) {
         if ( entity == null ) return null;
-        return new Announcement(entity.getId(), entity.getTitle(), entity.getDescription(), entity.getCondition(), entity.getKeywords(), entity.getPublicationDate(), entity.getGeoZone(), entity.isDeliveryInPerson(), entity.getUserId());
+        Announcement announcement = new Announcement(
+                entity.getTitle(),
+                entity.getDescription(),
+                entity.getCondition(),
+                entity.getKeywords(),
+                entity.getPublicationDate(),
+                entity.getGeoZone(),
+                entity.isDeliveryInPerson(),
+                entity.getUserId()
+        );
+        announcement.setId(entity.getId());
+        return announcement;
     }
 }

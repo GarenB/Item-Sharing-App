@@ -105,19 +105,4 @@ public class Announcement {
         this.isDeliveryInPerson = isDeliveryInPerson;
         this.userId = userId;
     }
-
-    public Announcement(UUID id, String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPerson, UUID userId) {
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("title cannot be null or blank");
-        }
-        this.id = id;
-        this.title = title;
-        this.description = description;
-        this.condition = condition;
-        this.keywords = keywords;
-        this.publicationDate = publicationDate;
-        this.geoZone = geoZone;
-        this.isDeliveryInPerson = isDeliveryInPerson;
-        this.userId = userId;
-    }
 }
