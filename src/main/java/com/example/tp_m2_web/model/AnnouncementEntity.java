@@ -23,7 +23,7 @@ public class AnnouncementEntity {
     @ElementCollection private List<String> keywords;
     private LocalDateTime publicationDate;
     private String geoZone;
-    private boolean isDeliveryInPerson;
+    private boolean deliveryInPerson;
     @Column(nullable = false) private UUID userId;
 
     @PrePersist
@@ -87,12 +87,12 @@ public class AnnouncementEntity {
         this.geoZone = geoZone;
     }
 
-    public boolean isDeliveryInPerson() {
-        return isDeliveryInPerson;
+    public boolean getDeliveryInPerson() {
+        return deliveryInPerson;
     }
 
-    public void setDeliveryInPerson(boolean isDeliveryInPerson) {
-        this.isDeliveryInPerson = isDeliveryInPerson;
+    public void setDeliveryInPerson(boolean deliveryInPerson) {
+        this.deliveryInPerson = deliveryInPerson;
     }
 
     public UUID getUserId() {

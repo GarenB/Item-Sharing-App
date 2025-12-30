@@ -22,6 +22,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 
 import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
+import com.example.tp_m2_web.mapper.AnnouncementMapper;
 import com.example.tp_m2_web.model.Condition;
 import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.UserRepository;
@@ -44,6 +45,9 @@ public class AnnouncementControllerTest {
     @MockitoBean
     private UserRepository userRepository;
 
+    @MockitoBean
+    private AnnouncementMapper announcementMapper;
+
     private UserEntity mockUser() {
         return new UserEntity("testuser", "test@example.com", "password");
     }
@@ -64,14 +68,14 @@ public class AnnouncementControllerTest {
             );
             var json = objectMapper.writeValueAsString(announcement);
             when(userRepository.findByUsername(anyString())).thenReturn(java.util.Optional.of(user));
-            when(service.save(any())).thenReturn(Mockito.mock(Announcement.class));
+            when(service.create(any(), any())).thenReturn(Mockito.mock(Announcement.class));
 
             mockMvc.perform(post("/api/announcements")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json))
                     .andExpect(status().isCreated());
 
-            verify(service).save(any());
+            verify(service).create(any(), any());
         }
         @Test
         void mustReturn400WhenNoTitle() throws Exception {
@@ -91,7 +95,7 @@ public class AnnouncementControllerTest {
                     .content(json))
                     .andExpect(status().isBadRequest());
 
-            verify(service, never()).save(any());
+            verify(service, never()).create(any(), any());
         }
 
         @Test
@@ -113,7 +117,7 @@ public class AnnouncementControllerTest {
                     .content(invalidJson))
                     .andExpect(status().isBadRequest());
 
-            verify(service, never()).save(any());
+            verify(service, never()).create(any(), any());
         }
         
     }
