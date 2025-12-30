@@ -1,6 +1,5 @@
 package com.example.tp_m2_web.service;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -11,44 +10,51 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.domain.Bundle;
+import com.example.tp_m2_web.dto.BundleCreateDTO;
 import com.example.tp_m2_web.model.AnnouncementEntity;
 import com.example.tp_m2_web.model.BundleEntity;
+import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.AnnouncementRepository;
 import com.example.tp_m2_web.repository.BundleRepository;
+import com.example.tp_m2_web.repository.UserRepository;
 
 @Service
 public class BundleService {
 
     private final BundleRepository bundleRepository;
     private final AnnouncementRepository announcementRepository;
+    private final UserRepository userRepository;
 
     public BundleService(BundleRepository bundleRepository,
-            AnnouncementRepository announcementRepository) {
+            AnnouncementRepository announcementRepository,
+            UserRepository userRepository) {
         this.bundleRepository = bundleRepository;
         this.announcementRepository = announcementRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
-    public Bundle createBundle(UUID userId, List<UUID> announcementIds) {
-        Assert.notNull(userId, "userId cannot be null");
-        Assert.notEmpty(announcementIds, "bundle must contain at least one announcement");
+    public Bundle createBundle(BundleCreateDTO dto, String username) {
+        Assert.notNull(dto, "Bundle dto cannot be null");
 
-        BundleEntity bundleEntity = new BundleEntity();
-        bundleEntity.setUserId(userId);
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
 
-        for (UUID annId : announcementIds) {
+        Bundle bundle = new Bundle(user.getId());
+
+        for (UUID annId : dto.announcementIds()) {
+
             AnnouncementEntity annEntity = announcementRepository.findById(annId)
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND, "Announcement not found: " + annId));
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found: " + annId));
 
-            if (!annEntity.getUserId().equals(userId)) {
-                throw new ResponseStatusException(
-                        HttpStatus.FORBIDDEN, "Cannot add other user's announcement");
-            }
+            Announcement annDomain = new Announcement();
+            annDomain.setId(annEntity.getId());
+            annDomain.setUserId(annEntity.getUserId());
 
-            annEntity.setBundle(bundleEntity);
-            bundleEntity.getAnnouncements().add(annEntity);
+            bundle.addAnnouncement(annDomain);
         }
+
+        BundleEntity bundleEntity = toEntity(bundle);
 
         BundleEntity savedBundle = bundleRepository.save(bundleEntity);
 
@@ -80,7 +86,7 @@ public class BundleService {
                 ann.setKeywords(annEntity.getKeywords());
                 ann.setPublicationDate(annEntity.getPublicationDate());
                 ann.setGeoZone(annEntity.getGeoZone());
-                ann.setDeliveryInPerson(annEntity.isDeliveryInPerson());
+                ann.setDeliveryInPerson(annEntity.getDeliveryInPerson());
                 ann.setUserId(annEntity.getUserId());
                 domain.addAnnouncement(ann);
             }
@@ -88,4 +94,34 @@ public class BundleService {
 
         return domain;
     }
+
+    private BundleEntity toEntity(Bundle domain) {
+        if (domain == null)
+            return null;
+
+        BundleEntity entity;
+
+        if (domain.getId() != null) {
+            entity = bundleRepository.findById(domain.getId())
+                    .orElse(new BundleEntity());
+        } else {
+            entity = new BundleEntity();
+        }
+
+        entity.setUserId(domain.getUserId());
+
+        entity.getAnnouncements().clear();
+
+        for (Announcement ann : domain.getAnnouncements()) {
+            AnnouncementEntity annEntity = announcementRepository.findById(ann.getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                            "Announcement not found: " + ann.getId()));
+
+            annEntity.setBundle(entity);
+            entity.getAnnouncements().add(annEntity);
+        }
+
+        return entity;
+    }
+
 }

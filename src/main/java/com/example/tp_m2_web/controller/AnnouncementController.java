@@ -5,7 +5,8 @@ import java.util.stream.StreamSupport;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,8 +21,6 @@ import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
 import com.example.tp_m2_web.dto.AnnouncementResponseDTO;
 import com.example.tp_m2_web.mapper.AnnouncementMapper;
-import com.example.tp_m2_web.model.UserEntity;
-import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.AnnouncementService;
 
 import jakarta.validation.Valid;
@@ -31,73 +30,42 @@ import jakarta.validation.Valid;
 public class AnnouncementController {
 
     private final AnnouncementService service;
-    private final UserRepository userRepository;
+    private final AnnouncementMapper mapper;
 
-    public AnnouncementController(AnnouncementService service, UserRepository userRepository) {
+    public AnnouncementController(AnnouncementService service, AnnouncementMapper mapper) {
         this.service = service;
-        this.userRepository = userRepository;
-    }
-
-    private Announcement verifyOwnership(UUID id) {
-        var existing = service.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found"));
-
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        UserEntity user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
-
-        if (!existing.getUserId().equals(user.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to modify this announcement");
-        }
-
-        return existing;
+        this.mapper = mapper;
     }
 
     @GetMapping
     public Iterable<AnnouncementResponseDTO> findAll() {
         return StreamSupport.stream(service.findAll().spliterator(), false)
-                .map(AnnouncementMapper::toDTO)
+                .map(mapper::toDTO)
                 .toList();
     }
 
-    // TODO GET ANNOUNCEMENT BY ID
+    @GetMapping("/{id}")
+    public AnnouncementResponseDTO findById(@PathVariable UUID id) {
+        return service.findById(id)
+                .map(mapper::toDTO)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found"));
+    }
 
     @PostMapping
-    public ResponseEntity<AnnouncementResponseDTO> create(@RequestBody @Valid AnnouncementCreateDTO dto) {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        UserEntity user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
-
-        var domain = AnnouncementMapper.toDomain(dto);
-        domain.setUserId(user.getId());
-        var saved = service.save(domain);
-        var announcementResponse = AnnouncementMapper.toDTO(saved);
-        return ResponseEntity.status(201).body(announcementResponse);
+    public ResponseEntity<AnnouncementResponseDTO> create(@RequestBody @Valid AnnouncementCreateDTO dto, @AuthenticationPrincipal UserDetails userDetails) {
+        Announcement saved = service.create(dto, userDetails.getUsername());
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(saved));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AnnouncementResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid AnnouncementCreateDTO dto) {
-        var existing = verifyOwnership(id);      
-
-        existing.setId(id);
-        existing.setTitle(dto.title());
-        existing.setDescription(dto.description());
-        existing.setCondition(dto.condition());
-        existing.setGeoZone(dto.geoZone());
-        existing.setDeliveryInPerson(dto.isDeliveryInPerson());
-        existing.setKeywords(dto.keywords());
-        existing.setPublicationDate(existing.getPublicationDate());
-
-        var updated = service.save(existing);
-        return ResponseEntity.ok(AnnouncementMapper.toDTO(updated));
+    public ResponseEntity<AnnouncementResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid AnnouncementCreateDTO dto, @AuthenticationPrincipal UserDetails userDetails) {
+        Announcement updated = service.update(id, dto, userDetails.getUsername());
+        return ResponseEntity.status(HttpStatus.OK).body(mapper.toDTO(updated));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        verifyOwnership(id);
-        service.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable UUID id, @AuthenticationPrincipal UserDetails userDetails) {
+        service.delete(id, userDetails.getUsername());
         return ResponseEntity.noContent().build();
     }
 }

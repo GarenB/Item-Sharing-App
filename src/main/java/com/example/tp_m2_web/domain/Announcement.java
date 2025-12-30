@@ -14,7 +14,7 @@ public class Announcement {
     private List<String> keywords;
     private LocalDateTime publicationDate;
     private String geoZone;
-    private boolean isDeliveryInPerson;
+    private boolean deliveryInPerson;
     private UUID userId;
     
     public UUID getId() {
@@ -73,12 +73,12 @@ public class Announcement {
         this.geoZone = geoZone;
     }
 
-    public boolean isDeliveryInPerson() {
-        return isDeliveryInPerson;
+    public boolean getDeliveryInPerson() {
+        return deliveryInPerson;
     }
 
-    public void setDeliveryInPerson(boolean isDeliveryInPerson) {
-        this.isDeliveryInPerson = isDeliveryInPerson;
+    public void setDeliveryInPerson(boolean deliveryInPerson) {
+        this.deliveryInPerson = deliveryInPerson;
     }
 
     public UUID getUserId() {
@@ -92,7 +92,7 @@ public class Announcement {
     public Announcement() {
     }
 
-    public Announcement(String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean isDeliveryInPerson, UUID userId) {
+    public Announcement(String title, String description, Condition condition, List<String> keywords, LocalDateTime publicationDate, String geoZone, boolean deliveryInPerson, UUID userId) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("title cannot be null or blank");
         }
@@ -102,7 +102,7 @@ public class Announcement {
         this.keywords = keywords;
         this.publicationDate = publicationDate;
         this.geoZone = geoZone;
-        this.isDeliveryInPerson = isDeliveryInPerson;
+        this.deliveryInPerson = deliveryInPerson;
         this.userId = userId;
     }
 }

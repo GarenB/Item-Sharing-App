@@ -4,15 +4,13 @@ import com.example.tp_m2_web.domain.Bundle;
 import com.example.tp_m2_web.dto.BundleCreateDTO;
 import com.example.tp_m2_web.dto.BundleResponseDTO;
 import com.example.tp_m2_web.mapper.BundleMapper;
-import com.example.tp_m2_web.model.UserEntity;
-import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.BundleService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
 
@@ -23,33 +21,29 @@ import java.util.UUID;
 public class BundleController {
 
     private final BundleService bundleService;
-    private final UserRepository userRepository;
+    private final BundleMapper bundleMapper;
 
-    public BundleController(BundleService bundleService, UserRepository userRepository) {
+    public BundleController(BundleService bundleService,
+            BundleMapper bundleMapper) {
         this.bundleService = bundleService;
-        this.userRepository = userRepository;
+        this.bundleMapper = bundleMapper;
     }
 
     @PostMapping
-    public ResponseEntity<BundleResponseDTO> createBundle(@Valid @RequestBody BundleCreateDTO dto) {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserEntity user = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+    public ResponseEntity<BundleResponseDTO> createBundle(
+            @Valid @RequestBody BundleCreateDTO dto, @AuthenticationPrincipal UserDetails userDetails) {
 
-        try {
-            Bundle bundle = bundleService.createBundle(user.getId(), dto.announcementIds());
+        Bundle bundle = bundleService.createBundle(
+                dto, userDetails.getUsername());
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(BundleMapper.toDTO(bundle));
-
-        } catch (IllegalStateException | IllegalArgumentException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
-        }
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(bundleMapper.toDTO(bundle));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<BundleResponseDTO> getBundle(@PathVariable UUID id) {
         Bundle bundle = bundleService.findById(id);
-        return ResponseEntity.ok(BundleMapper.toDTO(bundle));
+        return ResponseEntity.ok(bundleMapper.toDTO(bundle));
     }
-
 }

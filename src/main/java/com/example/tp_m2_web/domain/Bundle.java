@@ -9,6 +9,10 @@ public class Bundle {
     private UUID userId;
     private List<Announcement> announcements;
 
+    public Bundle() {
+
+    }
+
     public Bundle(UUID userId) {
         if (userId == null) {
             throw new IllegalArgumentException("User ID is required to create a bundle");
@@ -29,6 +33,10 @@ public class Bundle {
 
     public UUID getUserId() {
         return userId;
+    }
+
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public List<Announcement> getAnnouncements() {

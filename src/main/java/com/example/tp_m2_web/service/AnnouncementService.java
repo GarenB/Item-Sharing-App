@@ -5,19 +5,34 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tp_m2_web.domain.Announcement;
+import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
+import com.example.tp_m2_web.mapper.AnnouncementMapper;
 import com.example.tp_m2_web.model.AnnouncementEntity;
+import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.AnnouncementRepository;
+import com.example.tp_m2_web.repository.UserRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 
 @Service
 public class AnnouncementService {
     private final AnnouncementRepository repository;
+    private final AnnouncementMapper mapper;
+    private final UserRepository userRepository;
 
-    public AnnouncementService(AnnouncementRepository repository) {
+    public AnnouncementService(AnnouncementRepository repository, AnnouncementMapper mapper,
+            UserRepository userRepository) {
         this.repository = repository;
+        this.mapper = mapper;
+        this.userRepository = userRepository;
     }
 
     public Optional<Announcement> findById(UUID id) {
@@ -32,13 +47,41 @@ public class AnnouncementService {
                 .collect(Collectors.toList());
     }
 
-    public Announcement save(Announcement announcement) {
-        Assert.notNull(announcement, "announcement cannot be null");
+    public Announcement create(AnnouncementCreateDTO dto, String username) {
+        Assert.notNull(dto, "Announcement dto cannot be null");
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        Announcement announcement = mapper.toDomain(dto);
+        announcement.setUserId(user.getId());
         return fromEntity(repository.save(toEntity(announcement)));
     }
 
-    public void delete(UUID id) {
+    private Announcement verifyAnnouncementOwnership(UUID announcementId, UUID userId) {
+        Announcement existing = findById(announcementId)
+                .orElseThrow(() -> new EntityNotFoundException("Not found"));
+
+        if (!existing.getUserId().equals(userId)) {
+            throw new AccessDeniedException("Forbidden");
+        }
+
+        return existing;
+    }
+
+    @Transactional
+    public Announcement update(UUID id, AnnouncementCreateDTO dto, String username) {
+        Assert.notNull(dto, "Announcement dto cannot be null");
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        Announcement existing = verifyAnnouncementOwnership(id, user.getId());
+        Announcement updated = mapper.updateFromDto(dto, existing);
+        return fromEntity(repository.save(toEntity(updated)));
+    }
+
+    public void delete(UUID id, String username) {
         Assert.notNull(id, "id cannot be null");
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        verifyAnnouncementOwnership(id, user.getId());
         repository.deleteById(id);
     }
 
@@ -46,13 +89,12 @@ public class AnnouncementService {
         if (announcement == null)
             return null;
         var entity = new AnnouncementEntity();
-        entity.setId(announcement.getId());
         entity.setTitle(announcement.getTitle());
         entity.setDescription(announcement.getDescription());
         entity.setCondition(announcement.getCondition());
         entity.setKeywords(announcement.getKeywords());
         entity.setGeoZone(announcement.getGeoZone());
-        entity.setDeliveryInPerson(announcement.isDeliveryInPerson());
+        entity.setDeliveryInPerson(announcement.getDeliveryInPerson());
         entity.setUserId(announcement.getUserId());
         entity.setPublicationDate(announcement.getPublicationDate());
         return entity;
@@ -68,7 +110,7 @@ public class AnnouncementService {
                 entity.getKeywords(),
                 entity.getPublicationDate(),
                 entity.getGeoZone(),
-                entity.isDeliveryInPerson(),
+                entity.getDeliveryInPerson(),
                 entity.getUserId());
         announcement.setId(entity.getId());
         return announcement;

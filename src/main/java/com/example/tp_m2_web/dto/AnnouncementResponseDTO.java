@@ -14,6 +14,6 @@ public record AnnouncementResponseDTO(
     List<String> keywords,
     LocalDateTime publicationDate,
     String geoZone,
-    boolean isDeliveryInPerson,
+    boolean deliveryInPerson,
     UUID userId
 ) {}
