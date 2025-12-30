@@ -3,6 +3,7 @@ package com.example.tp_m2_web.security;
 import com.example.tp_m2_web.service.UserDetailsServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -26,12 +27,12 @@ public class SecurityConfig {
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/users",
-                                "/register",
-                                "/h2-console/**")
-                        .permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers(HttpMethod.GET, "/api/announcements/**").permitAll()
+                        .requestMatchers("/api/announcements/**").authenticated()
+                        .requestMatchers("/announcements/new").authenticated()
+                        .requestMatchers("/login").authenticated()
+                        .requestMatchers("/announcements/edit/**").authenticated()
+                        .anyRequest().permitAll())
                 .userDetailsService(userDetailsServiceImpl)
                 .httpBasic(httpBasic -> {
                 });
