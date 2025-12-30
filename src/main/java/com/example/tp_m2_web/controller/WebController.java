@@ -3,6 +3,7 @@ package com.example.tp_m2_web.controller;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,10 +32,10 @@ public class WebController {
     public String announcementsPage(Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        UserEntity user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
         model.addAttribute("announcements", announcementService.findAll());
-        model.addAttribute("currentUserId", user.getId());
+        model.addAttribute("currentUserId", userRepository.findByUsername(username)
+                .map(UserEntity::getId)
+                .orElse(null));
         return "announcement-list";
     }
 
@@ -44,16 +45,24 @@ public class WebController {
         model.addAttribute("conditions", Condition.values());
         return "create-announcement-form";
     }
+
     @GetMapping("/announcements/edit/{id}")
-        public String editAnnouncementForm(@PathVariable("id") UUID id, Model model) {
-            Announcement announcement = announcementService.findById(id)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found"));
-            model.addAttribute("announcement", announcement);
-            model.addAttribute("conditions", Condition.values());
-            return "edit-announcement-form";
-        }
+    public String editAnnouncementForm(@PathVariable("id") UUID id, Model model) {
+        Announcement announcement = announcementService.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found"));
+        model.addAttribute("announcement", announcement);
+        model.addAttribute("conditions", Condition.values());
+        return "edit-announcement-form";
+    }
+
     @GetMapping("/login")
-    public String loginPage() {
-        return "login";
+    public ResponseEntity<Void> login() {
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/sign-up")
+    public String signUpPage(Model model) {
+        model.addAttribute("user", new UserEntity());
+        return "user-sign-up-form";
     }
 }
