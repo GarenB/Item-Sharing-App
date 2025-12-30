@@ -12,25 +12,37 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 
 @Entity
 public class AnnouncementEntity {
-    @Id @GeneratedValue(strategy = GenerationType.UUID) private UUID id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
     private String title;
     private String description;
-    @Enumerated(EnumType.STRING) private Condition condition;
-    @ElementCollection private List<String> keywords;
+    @Enumerated(EnumType.STRING)
+    private Condition condition;
+    @ElementCollection
+    private List<String> keywords;
     private LocalDateTime publicationDate;
     private String geoZone;
     private boolean isDeliveryInPerson;
-    @Column(nullable = false) private UUID userId;
+    @Column(nullable = false)
+    private UUID userId;
+
+    @ManyToOne
+    // bundle id is saved in each announcement
+    @JoinColumn(name = "bundle_id")
+    private BundleEntity bundle;
 
     @PrePersist
     protected void onCreate() {
         this.publicationDate = LocalDateTime.now();
     }
-    
+
     public UUID getId() {
         return id;
     }
@@ -101,5 +113,13 @@ public class AnnouncementEntity {
 
     public void setUserId(UUID userId) {
         this.userId = userId;
+    }
+
+    public BundleEntity getBundle() {
+        return bundle;
+    }
+
+    public void setBundle(BundleEntity bundle) {
+        this.bundle = bundle;
     }
 }

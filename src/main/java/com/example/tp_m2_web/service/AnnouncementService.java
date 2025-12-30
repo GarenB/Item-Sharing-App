@@ -42,8 +42,9 @@ public class AnnouncementService {
         repository.deleteById(id);
     }
 
-    private AnnouncementEntity toEntity(Announcement announcement) {
-        if ( announcement == null ) return null;
+    protected AnnouncementEntity toEntity(Announcement announcement) {
+        if (announcement == null)
+            return null;
         var entity = new AnnouncementEntity();
         entity.setId(announcement.getId());
         entity.setTitle(announcement.getTitle());
@@ -57,8 +58,9 @@ public class AnnouncementService {
         return entity;
     }
 
-    private Announcement fromEntity(AnnouncementEntity entity) {
-        if ( entity == null ) return null;
+    protected Announcement fromEntity(AnnouncementEntity entity) {
+        if (entity == null)
+            return null;
         Announcement announcement = new Announcement(
                 entity.getTitle(),
                 entity.getDescription(),
@@ -67,8 +69,7 @@ public class AnnouncementService {
                 entity.getPublicationDate(),
                 entity.getGeoZone(),
                 entity.isDeliveryInPerson(),
-                entity.getUserId()
-        );
+                entity.getUserId());
         announcement.setId(entity.getId());
         return announcement;
     }
