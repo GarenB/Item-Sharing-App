@@ -18,6 +18,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.example.tp_m2_web.domain.User;
 import com.example.tp_m2_web.dto.UserCreateDTO;
 import com.example.tp_m2_web.exception.UserAlreadyExistsException;
+import com.example.tp_m2_web.mapper.UserMapper;
+import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -34,6 +36,12 @@ public class UserControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @MockitoBean
+    private UserRepository repository;
+
+    @MockitoBean
+    private UserMapper userMapper;
+
     @Nested
     class Create {
         @Test
@@ -41,14 +49,14 @@ public class UserControllerTest {
             var user = new UserCreateDTO("Jane Doe", "jane@example.com", "securepwd");
             var json = objectMapper.writeValueAsString(user);
 
-            when(service.save(any())).thenReturn(Mockito.mock(User.class));
+            when(service.create(any())).thenReturn(Mockito.mock(User.class));
 
             mockMvc.perform(post("/users")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json))
                     .andExpect(status().isCreated());
 
-            verify(service).save(any());
+            verify(service).create(any());
         }
 
         @Test
@@ -61,22 +69,22 @@ public class UserControllerTest {
                     .content(json))
                     .andExpect(status().isBadRequest());
 
-            verify(service, never()).save(any());
+            verify(service, never()).create(any());
         }
 
         @Test
         void mustReturn409WhenUserAlreadyExists() throws Exception {
             var user = new UserCreateDTO("Jane Doe", "jane@example.com", "securepwd");
             var json = objectMapper.writeValueAsString(user);
-            
-            doThrow(new UserAlreadyExistsException()).when(service).save(any());
+
+            doThrow(new UserAlreadyExistsException()).when(service).create(any());
 
             mockMvc.perform(post("/users")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json))
                     .andExpect(status().isConflict());
 
-            verify(service, times(1)).save(any());
+            verify(service, times(1)).create(any());
         }
 
         @Test
@@ -86,7 +94,7 @@ public class UserControllerTest {
                     .content("hello"))
                     .andExpect(status().isUnsupportedMediaType());
 
-            verify(service, never()).save(any());
+            verify(service, never()).create(any());
         }
 
         @Test
@@ -99,7 +107,7 @@ public class UserControllerTest {
                     .content(json))
                     .andExpect(status().isBadRequest());
 
-            verify(service, never()).save(any());
+            verify(service, never()).create(any());
         }
 
         @Test
@@ -112,7 +120,7 @@ public class UserControllerTest {
                     .content(json))
                     .andExpect(status().isBadRequest());
 
-            verify(service, never()).save(any());
+            verify(service, never()).create(any());
         }
 
         @Test
@@ -121,7 +129,7 @@ public class UserControllerTest {
                     .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isBadRequest());
 
-            verify(service, never()).save(any());
+            verify(service, never()).create(any());
         }
 
     }

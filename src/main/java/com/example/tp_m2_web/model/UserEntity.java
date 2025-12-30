@@ -29,9 +29,7 @@ public class UserEntity implements UserDetails {
     public UUID getId() {
         return id;
     }
-    public void setId(UUID id) {
-        this.id = id;
-    }
+
     public String getUsername() {
         return username;
     }
@@ -48,21 +46,6 @@ public class UserEntity implements UserDetails {
         return password;
     }
     public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public UserEntity() {}
-
-    public UserEntity(String username, String email, String password) {
-        this.username = username;
-        this.email = email;
-        this.password = password;
-    }
-
-    public UserEntity(UUID id,String username, String email, String password) {
-        this.id = id;
-        this.username = username;
-        this.email = email;
         this.password = password;
     }
 }

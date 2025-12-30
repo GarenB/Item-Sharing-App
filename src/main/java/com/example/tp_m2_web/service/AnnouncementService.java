@@ -50,7 +50,7 @@ public class AnnouncementService {
         Assert.notNull(dto, "Announcement dto cannot be null");
         UserEntity user = userRepository.findByUsername(username)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-        var announcement = mapper.toDomain(dto);
+        Announcement announcement = mapper.toDomain(dto);
         announcement.setUserId(user.getId());
         return fromEntity(repository.save(toEntity(announcement)));
     }
@@ -87,7 +87,6 @@ public class AnnouncementService {
     private AnnouncementEntity toEntity(Announcement announcement) {
         if ( announcement == null ) return null;
         var entity = new AnnouncementEntity();
-        entity.setId(announcement.getId());
         entity.setTitle(announcement.getTitle());
         entity.setDescription(announcement.getDescription());
         entity.setCondition(announcement.getCondition());

@@ -8,17 +8,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 
 import com.example.tp_m2_web.domain.User;
+import com.example.tp_m2_web.dto.UserCreateDTO;
+import com.example.tp_m2_web.mapper.UserMapper;
 import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.UserRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class UserService {
     private final UserRepository repository;
     private final PasswordEncoder encoder;
+    private final UserMapper mapper;
 
-    public UserService(UserRepository repository, PasswordEncoder encoder) {
+    public UserService(UserRepository repository, PasswordEncoder encoder, UserMapper mapper) {
         this.repository = repository;
         this.encoder = encoder;
+        this.mapper = mapper;
     }
 
     public Optional<User> findById(UUID id) {
@@ -26,20 +32,39 @@ public class UserService {
         return repository.findById(id).map(this::fromEntity);
     }
 
-    public User save(User user) {
-        Assert.notNull(user, "user cannot be null");
+    public User create(UserCreateDTO dto) {
+        Assert.notNull(dto, "dto cannot be null");
+        User user = mapper.toDomain(dto);
         user.setPassword(encoder.encode(user.getPassword()));
         return fromEntity(repository.save(toEntity(user)));
     }
 
-    public void delete(UUID id) {
+    private User verifyUserOwnership(UUID id, String username) {
+        User existing = findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        if (!existing.getUsername().equals(username)) {
+            throw new SecurityException("You can only update your own user");
+        }
+        return existing;
+    }
+
+    @Transactional
+    public User update(UUID id, UserCreateDTO dto, String username) {
+        Assert.notNull(dto, "dto cannot be null");
+        User existing = verifyUserOwnership(id, username);
+        User updated = mapper.updateFromDto(dto, existing);
+        return fromEntity(repository.save(toEntity(updated)));
+    }
+
+    public void delete(UUID id, String username) {
         Assert.notNull(id, "id cannot be null");
+        verifyUserOwnership(id, username);
         repository.deleteById(id);
     }
 
     private UserEntity toEntity(User user) {
-        if (user == null)
-            return null;
+        if (user == null) return null;
         var entity = new UserEntity();
         entity.setUsername(user.getUsername());
         entity.setEmail(user.getEmail());
@@ -50,6 +75,8 @@ public class UserService {
     private User fromEntity(UserEntity entity) {
         if (entity == null)
             return null;
-        return new User(entity.getUsername(), entity.getEmail(), entity.getPassword());
+        User user = new User(entity.getUsername(), entity.getEmail(), entity.getPassword());
+        user.setId(entity.getId());
+        return user;
     }
 }

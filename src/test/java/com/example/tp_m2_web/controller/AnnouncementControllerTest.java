@@ -49,7 +49,11 @@ public class AnnouncementControllerTest {
     private AnnouncementMapper announcementMapper;
 
     private UserEntity mockUser() {
-        return new UserEntity("testuser", "test@example.com", "password");
+        UserEntity user = new UserEntity();
+        user.setUsername("testuser");
+        user.setEmail("test@example.com");
+        user.setPassword("password");
+        return user;
     }
     @Nested
     class Create {

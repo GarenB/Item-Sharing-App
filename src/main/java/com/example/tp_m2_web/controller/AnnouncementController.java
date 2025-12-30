@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
@@ -43,7 +44,12 @@ public class AnnouncementController {
                 .toList();
     }
 
-    // TODO GET ANNOUNCEMENT BY ID
+    @GetMapping("/{id}")
+    public AnnouncementResponseDTO findById(@PathVariable UUID id) {
+        return service.findById(id)
+                .map(mapper::toDTO)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found"));
+    }
 
     @PostMapping
     public ResponseEntity<AnnouncementResponseDTO> create(@RequestBody @Valid AnnouncementCreateDTO dto, @AuthenticationPrincipal UserDetails userDetails) {
