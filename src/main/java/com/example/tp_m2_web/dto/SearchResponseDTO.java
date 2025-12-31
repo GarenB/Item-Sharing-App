@@ -10,6 +10,6 @@ public record SearchResponseDTO(
     Condition condition,
     List<String> keywords,
     String geoZone,
-    boolean isDeliveryInPerson,
-    boolean isNotificationEnabled
+    boolean deliveryInPerson,
+    boolean notificationEnabled
 ) {}

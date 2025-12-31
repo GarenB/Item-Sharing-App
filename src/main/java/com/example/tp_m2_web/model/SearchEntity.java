@@ -1,5 +1,6 @@
 package com.example.tp_m2_web.model;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,16 +19,12 @@ public class SearchEntity {
     @Enumerated(EnumType.STRING) private Condition condition;
     @ElementCollection private List<String> keywords;
     private String geoZone;
-    private boolean isDeliveryInPerson;
+    private boolean deliveryInPerson;
     @Column(nullable = false) private UUID userId;
-    private boolean isNotificationEnabled;
+    private boolean notificationEnabled;
 
     public UUID getId() {
         return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
     }
 
     public Condition getCondition() {
@@ -43,7 +40,7 @@ public class SearchEntity {
     }
 
     public void setKeywords(List<String> keywords) {
-        this.keywords = keywords;
+        this.keywords = new ArrayList<>(keywords);
     }
 
     public String getGeoZone() {
@@ -54,12 +51,12 @@ public class SearchEntity {
         this.geoZone = geoZone;
     }
 
-    public boolean isDeliveryInPerson() {
-        return isDeliveryInPerson;
+    public boolean getDeliveryInPerson() {
+        return deliveryInPerson;
     }
 
-    public void setDeliveryInPerson(boolean isDeliveryInPerson) {
-        this.isDeliveryInPerson = isDeliveryInPerson;
+    public void setDeliveryInPerson(boolean deliveryInPerson) {
+        this.deliveryInPerson = deliveryInPerson;
     }
 
     public UUID getUserId() {
@@ -70,11 +67,11 @@ public class SearchEntity {
         this.userId = userId;
     }
 
-    public boolean isNotificationEnabled() {
-        return isNotificationEnabled;
+    public boolean getNotificationEnabled() {
+        return notificationEnabled;
     }
 
-    public void setNotificationEnabled(boolean isNotificationEnabled) {
-        this.isNotificationEnabled = isNotificationEnabled;
+    public void setNotificationEnabled(boolean notificationEnabled) {
+        this.notificationEnabled = notificationEnabled;
     }
 }

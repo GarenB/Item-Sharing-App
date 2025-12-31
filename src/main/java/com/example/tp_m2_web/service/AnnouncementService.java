@@ -19,7 +19,6 @@ import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.AnnouncementRepository;
 import com.example.tp_m2_web.repository.UserRepository;
 
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -57,7 +56,7 @@ public class AnnouncementService {
 
     private Announcement verifyAnnouncementOwnership(UUID announcementId, UUID userId) {
         Announcement existing = findById(announcementId)
-        .orElseThrow(() -> new EntityNotFoundException("Not found"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found"));
 
         if (!existing.getUserId().equals(userId)) {
             throw new AccessDeniedException("Forbidden");
@@ -68,9 +67,8 @@ public class AnnouncementService {
 
     @Transactional
     public Announcement update(UUID id, AnnouncementCreateDTO dto, String username) {
-        Assert.notNull(dto, "Announcement dto cannot be null");
         UserEntity user = userRepository.findByUsername(username)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         Announcement existing = verifyAnnouncementOwnership(id, user.getId());
         Announcement updated = mapper.updateFromDto(dto, existing);
         return fromEntity(repository.save(toEntity(updated)));
@@ -79,7 +77,7 @@ public class AnnouncementService {
     public void delete(UUID id, String username) {
         Assert.notNull(id, "id cannot be null");
         UserEntity user = userRepository.findByUsername(username)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         verifyAnnouncementOwnership(id, user.getId());
         repository.deleteById(id);
     }

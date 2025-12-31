@@ -32,6 +32,10 @@ public class SecurityConfig {
                         .requestMatchers("/announcements/new").authenticated()
                         .requestMatchers("/login").authenticated()
                         .requestMatchers("/announcements/edit/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/searches/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/searches/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/searches/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/searches/**").authenticated()
                         .anyRequest().permitAll())
                 .userDetailsService(userDetailsServiceImpl)
                 .httpBasic(httpBasic -> {

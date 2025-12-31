@@ -10,9 +10,9 @@ public class Search {
     private Condition condition;
     private List<String> keywords;
     private String geoZone;
-    private boolean isDeliveryInPerson;
+    private boolean deliveryInPerson;
     private UUID userId;
-    private boolean isNotificationEnabled;
+    private boolean notificationEnabled;
 
     public UUID getId() {
         return id;
@@ -46,12 +46,12 @@ public class Search {
         this.geoZone = geoZone;
     }
 
-    public boolean isDeliveryInPerson() {
-        return isDeliveryInPerson;
+    public boolean getDeliveryInPerson() {
+        return deliveryInPerson;
     }
 
-    public void setDeliveryInPerson(boolean isDeliveryInPerson) {
-        this.isDeliveryInPerson = isDeliveryInPerson;
+    public void setDeliveryInPerson(boolean deliveryInPerson) {
+        this.deliveryInPerson = deliveryInPerson;
     }
 
     public UUID getUserId() {
@@ -62,22 +62,22 @@ public class Search {
         this.userId = userId;
     }
 
-    public boolean isNotificationEnabled() {
-        return isNotificationEnabled;
+    public boolean getNotificationEnabled() {
+        return notificationEnabled;
     }
 
-    public void setNotificationEnabled(boolean isNotificationEnabled) {
-        this.isNotificationEnabled = isNotificationEnabled;
+    public void setNotificationEnabled(boolean notificationEnabled) {
+        this.notificationEnabled = notificationEnabled;
     }
 
     public Search() {}   
 
-    public Search(Condition condition, List<String> keywords, String geoZone, boolean isDeliveryInPerson, UUID userId, boolean isNotificationEnabled) {
+    public Search(Condition condition, List<String> keywords, String geoZone, boolean deliveryInPerson, UUID userId, boolean notificationEnabled) {
         this.condition = condition;
         this.keywords = keywords;
         this.geoZone = geoZone;
-        this.isDeliveryInPerson = isDeliveryInPerson;
+        this.deliveryInPerson = deliveryInPerson;
         this.userId = userId;
-        this.isNotificationEnabled = isNotificationEnabled;
+        this.notificationEnabled = notificationEnabled;
     }
 }

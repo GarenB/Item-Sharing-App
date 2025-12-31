@@ -5,7 +5,8 @@ import java.util.stream.StreamSupport;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,8 +21,6 @@ import com.example.tp_m2_web.domain.Search;
 import com.example.tp_m2_web.dto.SearchCreateDTO;
 import com.example.tp_m2_web.dto.SearchResponseDTO;
 import com.example.tp_m2_web.mapper.SearchMapper;
-import com.example.tp_m2_web.model.UserEntity;
-import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.SearchService;
 
 import jakarta.validation.Valid;
@@ -31,66 +30,43 @@ import jakarta.validation.Valid;
 public class SearchController {
 
     private final SearchService service;
-    private final UserRepository userRepository;
+    private final SearchMapper mapper;
 
-    public SearchController(SearchService service, UserRepository userRepository) {
+    public SearchController(SearchService service, SearchMapper mapper) {
         this.service = service;
-        this.userRepository = userRepository;
+        this.mapper = mapper;
     }
 
     @GetMapping
     public Iterable<SearchResponseDTO> findAll() {
         return StreamSupport.stream(service.findAll().spliterator(), false)
-                .map(SearchMapper::toDTO)
+                .map(mapper::toDTO)
                 .toList();
     }
 
     @GetMapping("/{id}")
     public SearchResponseDTO findById(@PathVariable UUID id) {
         return service.findById(id)
-                .map(SearchMapper::toDTO)
+                .map(mapper::toDTO)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Search not found"));
     }
 
     @PostMapping
-    public ResponseEntity<SearchResponseDTO> create(@RequestBody @Valid SearchCreateDTO dto) {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-
-        UserEntity user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
-
-        Search domain = SearchMapper.toDomain(dto);
-        domain.setUserId(user.getId());
-
-        Search saved = service.save(domain);
-        return ResponseEntity.status(HttpStatus.CREATED).body(SearchMapper.toDTO(saved));
+    public ResponseEntity<SearchResponseDTO> create(@RequestBody @Valid SearchCreateDTO dto, @AuthenticationPrincipal UserDetails userDetails) {
+        Search created = service.create(dto, userDetails.getUsername());
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(created));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<SearchResponseDTO> update(
-            @PathVariable UUID id,
-            @RequestBody @Valid SearchCreateDTO dto
-    ) {
-        Search existing = service.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Search not found"));
-
-        existing.setCondition(dto.condition());
-        existing.setKeywords(dto.keywords());
-        existing.setGeoZone(dto.geoZone());
-        existing.setDeliveryInPerson(dto.isDeliveryInPerson());
-        existing.setNotificationEnabled(dto.isNotificationEnabled());
-
-        Search updated = service.save(existing);
-        return ResponseEntity.ok(SearchMapper.toDTO(updated));
+        public ResponseEntity<SearchResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid SearchCreateDTO dto, @AuthenticationPrincipal UserDetails userDetails) {
+        Search updated = service.update(id, dto, userDetails.getUsername());
+        return ResponseEntity.status(HttpStatus.OK).body(mapper.toDTO(updated));
     }
 
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        if (!service.findById(id).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Search not found");
-        }
-        service.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable UUID id, @AuthenticationPrincipal UserDetails userDetails) {
+        service.delete(id, userDetails.getUsername());
         return ResponseEntity.noContent().build();
     }
 }

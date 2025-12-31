@@ -53,8 +53,8 @@ public class AnnouncementController {
 
     @PostMapping
     public ResponseEntity<AnnouncementResponseDTO> create(@RequestBody @Valid AnnouncementCreateDTO dto, @AuthenticationPrincipal UserDetails userDetails) {
-        Announcement saved = service.create(dto, userDetails.getUsername());
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(saved));
+        Announcement created = service.create(dto, userDetails.getUsername());
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(created));
     }
 
     @PutMapping("/{id}")

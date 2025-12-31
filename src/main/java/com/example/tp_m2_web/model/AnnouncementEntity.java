@@ -1,6 +1,7 @@
 package com.example.tp_m2_web.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,7 +65,7 @@ public class AnnouncementEntity {
     }
 
     public void setKeywords(List<String> keywords) {
-        this.keywords = keywords;
+        this.keywords = new ArrayList<>(keywords);
     }
 
     public LocalDateTime getPublicationDate() {

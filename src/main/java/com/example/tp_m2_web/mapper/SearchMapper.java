@@ -1,29 +1,23 @@
 package com.example.tp_m2_web.mapper;
 
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+
 import com.example.tp_m2_web.domain.Search;
 import com.example.tp_m2_web.dto.SearchCreateDTO;
 import com.example.tp_m2_web.dto.SearchResponseDTO;
 
-public class SearchMapper {
-    public static SearchResponseDTO toDTO(Search search) {
-        return new SearchResponseDTO(
-            search.getId(),
-            search.getCondition(),
-            search.getKeywords(),
-            search.getGeoZone(),
-            search.isDeliveryInPerson(),
-            search.isNotificationEnabled()
-        );
-    }
+@Mapper(componentModel = "spring")
+public interface SearchMapper {
 
-    public static Search toDomain(SearchCreateDTO dto) {
-        return new Search(
-            dto.condition(),
-            dto.keywords(),
-            dto.geoZone(),
-            dto.isDeliveryInPerson(),
-            null,
-            dto.isNotificationEnabled()
-        );
-    }
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "userId", ignore = true)
+    Search updateFromDto(SearchCreateDTO dto, @MappingTarget Search existing);
+
+    SearchResponseDTO toDTO(Search search);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "userId", ignore = true)
+    Search toDomain(SearchCreateDTO dto);
 }
