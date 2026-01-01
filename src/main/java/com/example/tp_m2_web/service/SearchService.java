@@ -86,6 +86,7 @@ public class SearchService {
     private SearchEntity toEntity(Search search) {
         if (search == null) return null;
         SearchEntity entity = new SearchEntity();
+        entity.setId(search.getId());
         entity.setCondition(search.getCondition());
         entity.setKeywords(search.getKeywords());
         entity.setGeoZone(search.getGeoZone());

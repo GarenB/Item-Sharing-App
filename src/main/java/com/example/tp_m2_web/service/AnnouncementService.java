@@ -97,6 +97,7 @@ public class AnnouncementService {
     private AnnouncementEntity toEntity(Announcement announcement) {
         if ( announcement == null ) return null;
         var entity = new AnnouncementEntity();
+        entity.setId(announcement.getId());
         entity.setTitle(announcement.getTitle());
         entity.setDescription(announcement.getDescription());
         entity.setCondition(announcement.getCondition());

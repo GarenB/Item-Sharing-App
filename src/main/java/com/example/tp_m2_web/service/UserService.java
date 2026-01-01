@@ -68,6 +68,7 @@ public class UserService {
     private UserEntity toEntity(User user) {
         if (user == null) return null;
         var entity = new UserEntity();
+        entity.setId(user.getId());
         entity.setUsername(user.getUsername());
         entity.setEmail(user.getEmail());
         entity.setPassword(user.getPassword());
