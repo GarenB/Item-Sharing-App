@@ -1,5 +1,6 @@
 package com.example.tp_m2_web.controller;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -31,13 +32,13 @@ public class WebController {
 
     @GetMapping("/announcements")
     public String announcementsPage(
-            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) List<String> keywords,
             @RequestParam(required = false) Condition condition,
             @RequestParam(required = false) String geoZone,
             Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        model.addAttribute("announcements", announcementService.search(keyword, condition, geoZone));
+        model.addAttribute("announcements", announcementService.search(keywords, condition, geoZone));
         model.addAttribute("conditions", Condition.values());
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)

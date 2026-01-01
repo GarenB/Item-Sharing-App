@@ -195,6 +195,18 @@
         text-decoration: none;
         box-shadow: 0 5px 25px rgba(56, 189, 248, 0.35);
       }
+      .keyword-row {
+        display: flex;
+        gap: 0.6rem;
+        margin-bottom: 0.6rem;
+      }
+      .keyword-input {
+        flex: 1;
+      }
+      .remove-keyword:hover {
+        border-color: #f87171 !important;
+        color: #f87171 !important;
+      }
     </style>
   </head>
 
@@ -204,14 +216,24 @@
     <form th:action="@{/announcements}" method="get" class="search-container">
       <h2 style="margin-top: 0">Search Filters</h2>
       <div class="filter-grid">
-        <div class="form-group">
-          <label>Keyword</label>
-          <input
-            type="text"
-            name="keyword"
-            th:value="${param.keyword}"
-            placeholder="Title or description..."
-          />
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label>Filter by Specific Keywords</label>
+          <div id="keywords-container"></div>
+          <button
+            type="button"
+            id="addKeywordBtn"
+            class="add-btn"
+            style="
+              border: 1px solid;
+              margin-top: 0.6rem;
+              background: var(--accent-soft);
+              color: var(--accent);
+              width: auto;
+              align-self: flex-start;
+            "
+          >
+            + Add search keyword
+          </button>
         </div>
         <div class="form-group">
           <label>Condition</label>
@@ -322,6 +344,28 @@
     </div>
 
     <script th:inline="javascript">
+      document.addEventListener("DOMContentLoaded", () => {
+        const addKeywordBtn = document.getElementById("addKeywordBtn");
+        const keywordsContainer = document.getElementById("keywords-container");
+        function createKeywordRow(value = "") {
+          const row = document.createElement("div");
+          row.className = "keyword-row";
+          row.innerHTML = `
+        <input type="text" name="keywords" class="keyword-input" placeholder="Enter keyword" value="${value}" />
+        <button type="button" class="remove-keyword" style="background: transparent; border: 1px solid var(--card-border); color: white; border-radius: 8px; cursor: pointer; padding: 0 10px;">✕</button>
+      `;
+
+          row.querySelector(".remove-keyword").addEventListener("click", () => {
+            row.remove();
+          });
+          keywordsContainer.appendChild(row);
+        }
+
+        addKeywordBtn.addEventListener("click", () => createKeywordRow());
+        const urlParams = new URLSearchParams(window.location.search);
+        const existingKeywords = urlParams.getAll("keywords");
+        existingKeywords.forEach((kw) => createKeywordRow(kw));
+      });
       function deleteAnnouncement(button) {
         const id = button.getAttribute("data-id");
         if (confirm("Are you sure?")) {
