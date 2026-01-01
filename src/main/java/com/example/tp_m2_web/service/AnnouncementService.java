@@ -15,6 +15,7 @@ import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
 import com.example.tp_m2_web.mapper.AnnouncementMapper;
 import com.example.tp_m2_web.model.AnnouncementEntity;
+import com.example.tp_m2_web.model.Condition;
 import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.AnnouncementRepository;
 import com.example.tp_m2_web.repository.UserRepository;
@@ -42,6 +43,17 @@ public class AnnouncementService {
         return StreamSupport
                 .stream(repository.findAll().spliterator(), false)
                 .map(entity -> fromEntity(entity))
+                .collect(Collectors.toList());
+    }
+
+    public Iterable<Announcement> search(String keyword, Condition condition, String geoZone) {
+        if (keyword == null && condition == null && geoZone == null) {
+            return findAll();
+        }
+
+        return StreamSupport
+                .stream(repository.searchAnnouncements(keyword, condition, geoZone).spliterator(), false)
+                .map(this::fromEntity)
                 .collect(Collectors.toList());
     }
 

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -38,8 +39,12 @@ public class AnnouncementController {
     }
 
     @GetMapping
-    public Iterable<AnnouncementResponseDTO> findAll() {
-        return StreamSupport.stream(service.findAll().spliterator(), false)
+    public Iterable<AnnouncementResponseDTO> findAll(
+        @RequestParam(required = false) String keyword,
+        @RequestParam(required = false) com.example.tp_m2_web.model.Condition condition,
+        @RequestParam(required = false) String geoZone
+    ) {
+        return StreamSupport.stream(service.search(keyword, condition, geoZone).spliterator(), false)
                 .map(mapper::toDTO)
                 .toList();
     }
