@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tp_m2_web.domain.Announcement;
@@ -29,10 +30,15 @@ public class WebController {
     }
 
     @GetMapping("/announcements")
-    public String announcementsPage(Model model) {
+    public String announcementsPage(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Condition condition,
+            @RequestParam(required = false) String geoZone,
+            Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        model.addAttribute("announcements", announcementService.findAll());
+        model.addAttribute("announcements", announcementService.search(keyword, condition, geoZone));
+        model.addAttribute("conditions", Condition.values());
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
                 .orElse(null));
@@ -41,17 +47,27 @@ public class WebController {
 
     @GetMapping("/announcements/new")
     public String createAnnouncementForm(Model model) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
         model.addAttribute("announcement", new Announcement());
         model.addAttribute("conditions", Condition.values());
+        model.addAttribute("currentUserId", userRepository.findByUsername(username)
+                .map(UserEntity::getId)
+                .orElse(null));
         return "create-announcement-form";
     }
 
     @GetMapping("/announcements/edit/{id}")
     public String editAnnouncementForm(@PathVariable("id") UUID id, Model model) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
         Announcement announcement = announcementService.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found"));
         model.addAttribute("announcement", announcement);
         model.addAttribute("conditions", Condition.values());
+        model.addAttribute("currentUserId", userRepository.findByUsername(username)
+                .map(UserEntity::getId)
+                .orElse(null));
         return "edit-announcement-form";
     }
 
@@ -64,5 +80,20 @@ public class WebController {
     public String signUpPage(Model model) {
         model.addAttribute("user", new UserEntity());
         return "user-sign-up-form";
+    }
+
+    @GetMapping("/search")
+    public String searchPage(Model model) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+
+        var userOpt = userRepository.findByUsername(username);
+        
+        model.addAttribute("activePage", "search");
+        model.addAttribute("currentUserId", userOpt.map(UserEntity::getId).orElse(null));
+        model.addAttribute("username", username);
+        model.addAttribute("conditions", Condition.values());
+
+        return "search"; 
     }
 }

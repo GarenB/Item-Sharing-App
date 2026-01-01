@@ -4,13 +4,15 @@
     <meta charset="UTF-8" />
     <title>Announcements</title>
 
-    <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <link th:replace="~{fragments/header :: header-styles}" />
+    <link th:replace="~{fragments/header :: header-scripts}" />
 
     <style>
       :root {
@@ -36,6 +38,63 @@
         padding: 4rem 2rem;
       }
 
+      /* Search Styles */
+      .search-container {
+        max-width: 800px;
+        margin: 2rem auto 4rem;
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--card-border);
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      input,
+      select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 0.8rem;
+        color: white;
+        outline: none;
+      }
+
+      select option {
+        color: #0f172a;
+      }
+
+      .search-btn {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #0f172a;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      /* Announcement List Styles */
       h1 {
         text-align: center;
         font-size: 3rem;
@@ -53,23 +112,17 @@
       }
 
       .card {
+        position: relative;
         background: var(--card-bg);
         backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
         border-radius: 20px;
         padding: 1.8rem;
         border: 1px solid var(--card-border);
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-        transition: transform 0.35s ease, box-shadow 0.35s ease;
+        transition: transform 0.35s ease;
       }
-
       .card:hover {
         transform: translateY(-10px);
-        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
-      }
-
-      .card-header {
-        margin-bottom: 1rem;
       }
 
       .title {
@@ -77,52 +130,40 @@
         font-weight: 600;
         margin: 0;
       }
-
       .condition {
         display: inline-block;
         margin-top: 0.5rem;
         padding: 0.3rem 0.7rem;
         border-radius: 999px;
         font-size: 0.75rem;
-        font-weight: 500;
         background: var(--accent-soft);
         color: var(--accent);
       }
-
       .description {
         color: var(--text-muted);
         line-height: 1.6;
         margin: 1rem 0 1.4rem;
-        font-size: 1rem;
       }
-
       .meta {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 0.8rem 1rem;
         font-size: 0.85rem;
       }
-
       .meta span {
         color: var(--text-muted);
       }
-
       .meta strong {
         display: block;
-        font-weight: 500;
         color: var(--text-main);
       }
-
       .keywords {
         grid-column: span 2;
       }
-
       .footer {
         margin-top: 1.2rem;
         padding-top: 1rem;
         border-top: 1px solid var(--card-border);
-        font-size: 0.8rem;
-        color: var(--text-muted);
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -132,20 +173,12 @@
         padding: 0.35rem 0.7rem;
         border-radius: 999px;
         font-size: 0.75rem;
-        font-weight: 500;
         background: rgba(16, 185, 129, 0.15);
         color: #00ffaaff;
       }
-
       .badge.false {
         background: rgba(233, 239, 68, 0.15);
         color: #e6ef44ff;
-      }
-
-      @media (max-width: 600px) {
-        h1 {
-          font-size: 2.3rem;
-        }
       }
 
       .actions {
@@ -153,7 +186,6 @@
         justify-content: center;
         margin-bottom: 2.5rem;
       }
-
       .add-btn {
         padding: 0.8rem 1.6rem;
         border-radius: 999px;
@@ -161,87 +193,71 @@
         color: #0f172a;
         font-weight: 600;
         text-decoration: none;
-        font-size: 0.95rem;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
         box-shadow: 0 5px 25px rgba(56, 189, 248, 0.35);
       }
-
-      .add-btn:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 5px 35px rgba(56, 189, 248, 0.55);
-      }
-
-      .auth-actions {
-        position: absolute;
-        top: 2rem;
-        right: 2rem;
-        display: flex;
-        gap: 0.8rem;
-      }
-
-      .sign-in-btn {
-        padding: 0.6rem 1.4rem;
-        border-radius: 999px;
-        background: transparent;
-        border: 1px solid var(--accent);
-        color: var(--accent);
-        font-weight: 600;
-        text-decoration: none;
-        font-size: 0.9rem;
-        transition: background 0.25s ease, box-shadow 0.25s ease;
-      }
-
-      .sign-in-btn:hover {
-        background: var(--accent-soft);
-        box-shadow: 0 5px 20px rgba(56, 189, 248, 0.25);
-      }
-
-      .sign-up-btn {
-        padding: 0.6rem 1.4rem;
-        border-radius: 999px;
-        background: var(--accent);
-        color: #0f172a;
-        font-weight: 600;
-        text-decoration: none;
-        font-size: 0.9rem;
-        transition: box-shadow 0.25s ease, transform 0.25s ease;
-      }
-
-      .sign-up-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 25px rgba(56, 189, 248, 0.45);
-      }
-
     </style>
   </head>
 
-    <body>
-      <div th:if="${currentUserId == null}" class="auth-actions">
-        <a
-          href="/sign-up"
-          class="sign-up-btn"
-        >
-          Sign up
-        </a>
+  <body>
+    <header th:replace="~{fragments/header :: header-nav}"></header>
 
-        <button
-          onclick="doLogin()"
-          class="sign-in-btn"
-          style="cursor: pointer;"
-        >
-          Sign in
-        </button>
+    <form th:action="@{/announcements}" method="get" class="search-container">
+      <h2 style="margin-top: 0">Search Filters</h2>
+      <div class="filter-grid">
+        <div class="form-group">
+          <label>Keyword</label>
+          <input
+            type="text"
+            name="keyword"
+            th:value="${param.keyword}"
+            placeholder="Title or description..."
+          />
+        </div>
+        <div class="form-group">
+          <label>Condition</label>
+          <select name="condition">
+            <option value="">Any Condition</option>
+            <option
+              th:each="c : ${conditions}"
+              th:value="${c.name()}"
+              th:text="${c.label}"
+              th:selected="${#strings.equals(param.condition, c.name())}"
+            ></option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Geo Zone</label>
+          <input
+            type="text"
+            name="geoZone"
+            th:value="${param.geoZone}"
+            placeholder="e.g. Paris"
+          />
+        </div>
       </div>
+      <button type="submit" class="search-btn">Apply Filters</button>
 
+      <a
+        th:href="@{/announcements}"
+        style="
+          display: block;
+          text-align: center;
+          margin-top: 1rem;
+          color: var(--accent);
+          text-decoration: none;
+          font-size: 0.8rem;
+        "
+        >Clear All Filters</a
+      >
+    </form>
 
     <h1>Announcements</h1>
+
     <div th:if="${currentUserId != null}" class="actions">
-      <a th:href="@{/announcements/new}" class="add-btn">
-        + Add Announcement
-      </a>
+      <a th:href="@{/announcements/new}" class="add-btn">+ Add Announcement</a>
     </div>
 
-    <div class="announcements">
+    <div class="announcements" id="announcementsList">
       <div class="card" th:each="a : ${announcements}">
         <div
           th:if="${a.userId == currentUserId}"
@@ -269,39 +285,31 @@
               background-color: #f87171;
               border: none;
               color: white;
-              border-radius: 999px;
               cursor: pointer;
             "
           >
             Delete
           </button>
         </div>
+
         <div class="card-header">
           <h2 class="title" th:text="${a.title}"></h2>
           <span class="condition" th:text="${a.condition.label}"></span>
         </div>
-
         <p class="description" th:text="${a.description}"></p>
-
         <div class="meta">
+          <div><span>Zone</span><strong th:text="${a.geoZone}"></strong></div>
           <div>
-            <span>Geographic Zone</span>
-            <strong th:text="${a.geoZone}"></strong>
-          </div>
-
-          <div>
-            <span>Publication Date</span>
-            <strong
+            <span>Date</span
+            ><strong
               th:text="${#temporals.format(a.publicationDate, 'dd/MM/yyyy HH:mm')}"
             ></strong>
           </div>
-
           <div class="keywords">
-            <span>Keywords</span>
-            <strong th:text="${#strings.arrayJoin(a.keywords, ', ')}"></strong>
+            <span>Keywords</span
+            ><strong th:text="${#strings.arrayJoin(a.keywords, ', ')}"></strong>
           </div>
         </div>
-
         <div class="footer">
           <span>Delivery</span>
           <span
@@ -312,31 +320,16 @@
         </div>
       </div>
     </div>
-    <script>
-      function doLogin() {
-        fetch('/login')
-            .then(response => {
-                if (response.ok) {
-                    window.location.reload();
-                }
-            });   
-      }
-      
+
+    <script th:inline="javascript">
       function deleteAnnouncement(button) {
         const id = button.getAttribute("data-id");
-        if (confirm("Are you sure you want to delete this announcement?")) {
-          fetch(`/api/announcements/${id}`, {
-            method: "DELETE",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          })
-            .then((response) => {
-              if (response.ok) {
-                button.closest(".card").remove();
-              }
-            })
-            .catch((error) => console.error("Error:", error));
+        if (confirm("Are you sure?")) {
+          fetch(`/api/announcements/${id}`, { method: "DELETE" }).then(
+            (res) => {
+              if (res.ok) button.closest(".card").remove();
+            }
+          );
         }
       }
     </script>

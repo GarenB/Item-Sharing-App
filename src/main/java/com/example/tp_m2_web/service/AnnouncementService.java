@@ -15,11 +15,11 @@ import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
 import com.example.tp_m2_web.mapper.AnnouncementMapper;
 import com.example.tp_m2_web.model.AnnouncementEntity;
+import com.example.tp_m2_web.model.Condition;
 import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.AnnouncementRepository;
 import com.example.tp_m2_web.repository.UserRepository;
 
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -47,6 +47,17 @@ public class AnnouncementService {
                 .collect(Collectors.toList());
     }
 
+    public Iterable<Announcement> search(String keyword, Condition condition, String geoZone) {
+        if (keyword == null && condition == null && geoZone == null) {
+            return findAll();
+        }
+
+        return StreamSupport
+                .stream(repository.searchAnnouncements(keyword, condition, geoZone).spliterator(), false)
+                .map(this::fromEntity)
+                .collect(Collectors.toList());
+    }
+
     public Announcement create(AnnouncementCreateDTO dto, String username) {
         Assert.notNull(dto, "Announcement dto cannot be null");
         UserEntity user = userRepository.findByUsername(username)
@@ -58,7 +69,7 @@ public class AnnouncementService {
 
     private Announcement verifyAnnouncementOwnership(UUID announcementId, UUID userId) {
         Announcement existing = findById(announcementId)
-                .orElseThrow(() -> new EntityNotFoundException("Not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found"));
 
         if (!existing.getUserId().equals(userId)) {
             throw new AccessDeniedException("Forbidden");
@@ -69,7 +80,6 @@ public class AnnouncementService {
 
     @Transactional
     public Announcement update(UUID id, AnnouncementCreateDTO dto, String username) {
-        Assert.notNull(dto, "Announcement dto cannot be null");
         UserEntity user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         Announcement existing = verifyAnnouncementOwnership(id, user.getId());
@@ -89,6 +99,7 @@ public class AnnouncementService {
         if (announcement == null)
             return null;
         var entity = new AnnouncementEntity();
+        entity.setId(announcement.getId());
         entity.setTitle(announcement.getTitle());
         entity.setDescription(announcement.getDescription());
         entity.setCondition(announcement.getCondition());

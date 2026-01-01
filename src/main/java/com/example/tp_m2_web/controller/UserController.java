@@ -44,8 +44,8 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<UserResponseDTO> create(@RequestBody @Valid UserCreateDTO dto) {
-        User saved = service.create(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(saved));
+        User created = service.create(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDTO(created));
     }
 
     @PutMapping("/{id}")

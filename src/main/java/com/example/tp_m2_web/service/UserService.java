@@ -3,9 +3,11 @@ package com.example.tp_m2_web.service;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tp_m2_web.domain.User;
 import com.example.tp_m2_web.dto.UserCreateDTO;
@@ -41,7 +43,7 @@ public class UserService {
 
     private User verifyUserOwnership(UUID id, String username) {
         User existing = findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found"));
 
         if (!existing.getUsername().equals(username)) {
             throw new SecurityException("You can only update your own user");
@@ -66,6 +68,7 @@ public class UserService {
     private UserEntity toEntity(User user) {
         if (user == null) return null;
         var entity = new UserEntity();
+        entity.setId(user.getId());
         entity.setUsername(user.getUsername());
         entity.setEmail(user.getEmail());
         entity.setPassword(user.getPassword());

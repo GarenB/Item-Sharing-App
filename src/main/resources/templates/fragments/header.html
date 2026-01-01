@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <style th:fragment="header-styles">
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 70px;
+        background: rgba(15, 32, 39, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--card-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2rem;
+        z-index: 1000;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+      }
+
+      .nav-link {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: color 0.25s ease;
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        color: var(--accent);
+      }
+
+      /* Adjust body padding to account for fixed header */
+      body {
+        padding-top: 100px !important;
+      }
+      /* Inside header.html <style> fragment */
+      .auth-actions {
+        display: flex;
+        gap: 0.8rem;
+        align-items: center;
+      }
+
+      .sign-in-btn {
+        padding: 0.6rem 1.4rem;
+        border-radius: 999px;
+        background: transparent;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: background 0.25s ease, box-shadow 0.25s ease;
+        cursor: pointer;
+      }
+
+      .sign-in-btn:hover {
+        background: var(--accent-soft);
+        box-shadow: 0 5px 20px rgba(56, 189, 248, 0.25);
+      }
+
+      .sign-up-btn {
+        padding: 0.6rem 1.4rem;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #0f172a;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: box-shadow 0.25s ease, transform 0.25s ease;
+      }
+
+      .sign-up-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 25px rgba(56, 189, 248, 0.45);
+      }
+
+      .user-info {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-right: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header th:fragment="header-nav" class="navbar">
+      <div class="nav-links">
+        <a
+          href="/announcements"
+          class="nav-link"
+          th:classappend="${activePage == 'announcements'} ? 'active' : ''"
+        >
+          Announcements
+        </a>
+        <a
+          href="/search"
+          class="nav-link"
+          th:classappend="${activePage == 'search'} ? 'active' : ''"
+        >
+          Search
+        </a>
+        <a
+          th:if="${currentUserId != null}"
+          href="/searches"
+          class="nav-link"
+          th:classappend="${activePage == 'searches'} ? 'active' : ''"
+        >
+          Searches
+        </a>
+      </div>
+
+      <div class="auth-actions" style="position: static">
+        <div
+          th:if="${currentUserId != null}"
+          style="display: flex; gap: 1rem; align-items: center"
+        >
+          <span
+            style="font-size: 0.85rem; color: var(--text-muted)"
+            th:text="${username}"
+          ></span>
+          <a
+            href="/logout"
+            class="sign-in-btn"
+            style="
+              border-color: rgba(255, 255, 255, 0.2);
+              color: var(--text-muted);
+            "
+            >Sign out</a
+          >
+        </div>
+
+        <div
+          th:if="${currentUserId == null}"
+          style="display: flex; gap: 0.8rem"
+        >
+          <a href="/sign-up" class="sign-up-btn">Sign up</a>
+          <button
+            onclick="doLogin()"
+            class="sign-in-btn"
+            style="cursor: pointer"
+          >
+            Sign in
+          </button>
+        </div>
+      </div>
+    </header>
+    <script th:fragment="header-scripts">
+      function doLogin() {
+        fetch("/login").then((response) => {
+          if (response.ok) {
+            window.location.reload();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

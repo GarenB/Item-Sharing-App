@@ -154,7 +154,6 @@
           font-size: 2.3rem;
         }
       }
-
     </style>
   </head>
 
@@ -163,9 +162,7 @@
       <h1>Sign Up</h1>
 
       <form class="card" id="signUpForm">
-        <input
-          type="hidden"
-        />
+        <input type="hidden" />
 
         <div class="form-group">
           <label>Username</label>
@@ -192,7 +189,7 @@
         <div class="form-group">
           <label>Password</label>
           <input
-            type="text"
+            type="password"
             name="password"
             id="password"
             th:value="${user.password}"
@@ -208,59 +205,62 @@
     </div>
 
     <script>
-document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("signUpForm");
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("signUpForm");
 
-    const errorContainer = document.createElement("div");
-    errorContainer.style.color = "red";
-    errorContainer.style.fontWeight = "600";
-    errorContainer.style.marginBottom = "1rem";
-    errorContainer.style.textAlign = "center";
-    form.parentNode.insertBefore(errorContainer, form.parentNode.firstChild);
+        const errorContainer = document.createElement("div");
+        errorContainer.style.color = "red";
+        errorContainer.style.fontWeight = "600";
+        errorContainer.style.marginBottom = "1rem";
+        errorContainer.style.textAlign = "center";
+        form.parentNode.insertBefore(
+          errorContainer,
+          form.parentNode.firstChild
+        );
 
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        errorContainer.textContent = "";
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          errorContainer.textContent = "";
 
-        const data = {
+          const data = {
             username: document.getElementById("username").value,
             email: document.getElementById("email").value,
             password: document.getElementById("password").value,
-        };
+          };
 
-        try {
+          try {
             const res = await fetch(`/users`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data),
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
             });
 
             if (res.ok) {
-              const authHeader = "Basic " + btoa(data.username + ":" + data.password);
+              const authHeader =
+                "Basic " + btoa(data.username + ":" + data.password);
 
               const announcementsRes = await fetch("/announcements", {
                 method: "GET",
                 headers: {
-                    "Authorization": authHeader,
-                    "Accept": "application/json"
-                }
-            });
+                  Authorization: authHeader,
+                  Accept: "application/json",
+                },
+              });
 
               if (announcementsRes.ok) {
                 window.location.href = "/announcements";
               }
-                
             } else {
-                let errorText = await res.json();
-                if (!errorText) errorText = "An error occurred. Please try again.";
-                errorContainer.textContent = errorText?.errors?.[0];
+              let errorText = await res.json();
+              if (!errorText)
+                errorText = "An error occurred. Please try again.";
+              errorContainer.textContent = errorText?.errors?.[0];
             }
-        } catch (err) {
+          } catch (err) {
             errorContainer.textContent = "Network error. Please try again.";
-        }
-    });
-});
-</script>
-
+          }
+        });
+      });
+    </script>
   </body>
 </html>

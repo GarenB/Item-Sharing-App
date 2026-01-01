@@ -11,6 +11,8 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link th:replace="~{fragments/header :: header-styles}" />
+    <link th:replace="~{fragments/header :: header-scripts}" />
 
     <style>
       :root {
@@ -181,6 +183,7 @@
   </head>
 
   <body>
+    <header th:replace="~{fragments/header :: header-nav}"></header>
     <div class="form-wrapper">
       <h1>Edit Announcement</h1>
 
