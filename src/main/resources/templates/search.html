@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Search Announcements</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link th:replace="~{fragments/header :: header-styles}" />
+
+    <style>
+      :root {
+        --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        --card-bg: rgba(255, 255, 255, 0.08);
+        --card-border: rgba(255, 255, 255, 0.15);
+        --text-main: #ffffff;
+        --text-muted: #cbd5e1;
+        --accent: #38bdf8;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-main);
+        padding: 120px 2rem 4rem;
+      }
+
+      .search-container {
+        max-width: 800px;
+        margin: 0 auto 3rem;
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--card-border);
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      input,
+      select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 0.8rem;
+        color: white;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: var(--accent);
+      }
+
+      .search-btn {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #0f172a;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .search-btn:hover {
+        transform: translateY(-2px);
+        opacity: 0.9;
+      }
+
+      #results {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header th:replace="~{fragments/header :: header-nav}"></header>
+    <div class="search-container">
+      <h2 style="margin-top: 0">Advanced Search</h2>
+      <div class="filter-grid">
+        <div class="form-group">
+          <label>Keyword</label>
+          <input type="text" id="keyword" placeholder="Search title..." />
+        </div>
+        <div class="form-group">
+          <label>Condition</label>
+          <select id="condition">
+            <option value="">Any Condition</option>
+            <option value="NEW">New</option>
+            <option value="USED">Used</option>
+            <option value="BROKEN">Broken</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Geo Zone</label>
+          <input type="text" id="geoZone" placeholder="e.g. Paris" />
+        </div>
+      </div>
+      <button class="search-btn" onclick="performSearch()">
+        Apply Filters
+      </button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+      async function performSearch() {
+        const params = new URLSearchParams({
+          keyword: document.getElementById("keyword").value,
+          condition: document.getElementById("condition").value,
+          geoZone: document.getElementById("geoZone").value,
+        });
+
+        try {
+          const response = await fetch(`/api/announcements?${params}`);
+          const announcements = await response.json();
+          renderResults(announcements);
+        } catch (error) {
+          console.error("Search failed", error);
+        }
+      }
+
+      function renderResults(data) {
+        const container = document.getElementById("results");
+        container.innerHTML = data
+          .map(
+            (a) => `
+                <div class="card" style="background: rgba(255, 255, 255, 0.08); padding: 1.8rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.15);">
+                    <h3 style="margin: 0;">${a.title}</h3>
+                    <span style="color: #38bdf8; font-size: 0.8rem;">${a.condition}</span>
+                    <p style="color: #cbd5e1; font-size: 0.9rem;">${a.description}</p>
+                    <div style="font-size: 0.8rem; color: #cbd5e1;">
+                        <strong>Zone:</strong> ${a.geoZone}
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+      }
+    </script>
+  </body>
+</html>
