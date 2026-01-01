@@ -43,9 +43,10 @@ public class AnnouncementController {
     public Iterable<AnnouncementResponseDTO> findAll(
         @RequestParam(required = false) List<String> keywords,
         @RequestParam(required = false) com.example.tp_m2_web.model.Condition condition,
-        @RequestParam(required = false) String geoZone
+        @RequestParam(required = false) String geoZone,
+        @RequestParam(required = false) Boolean deliveryInPerson
     ) {
-        return StreamSupport.stream(service.search(keywords, condition, geoZone).spliterator(), false)
+        return StreamSupport.stream(service.search(keywords, condition, geoZone, deliveryInPerson).spliterator(), false)
                 .map(mapper::toDTO)
                 .toList();
     }

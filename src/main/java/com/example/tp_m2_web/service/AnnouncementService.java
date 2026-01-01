@@ -47,11 +47,15 @@ public class AnnouncementService {
                 .collect(Collectors.toList());
     }
 
-public List<Announcement> search(List<String> keywords, Condition condition, String geoZone) {
+public List<Announcement> search(List<String> keywords, Condition condition, String geoZone, Boolean deliveryInPerson) {
     Iterable<AnnouncementEntity> entities = repository.searchAnnouncements(null, condition, geoZone);
 
     return StreamSupport.stream(entities.spliterator(), false)
             .map(this::fromEntity)
+            .filter(a -> {
+                if (deliveryInPerson == null) return true; 
+                return a.getDeliveryInPerson() == deliveryInPerson;
+            })
             .filter(a -> {
                 if (keywords == null || keywords.isEmpty() || keywords.stream().allMatch(String::isBlank)) {
                     return true;

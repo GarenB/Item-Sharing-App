@@ -256,6 +256,24 @@
             placeholder="e.g. Paris"
           />
         </div>
+        <div class="form-group">
+          <label>Delivery Method</label>
+          <select name="deliveryInPerson">
+            <option value="">Any Method</option>
+            <option
+              value="true"
+              th:selected="${param.deliveryInPerson != null and param.deliveryInPerson[0] == 'true'}"
+            >
+              In Person
+            </option>
+            <option
+              value="false"
+              th:selected="${param.deliveryInPerson != null and param.deliveryInPerson[0] == 'false'}"
+            >
+              Shipped
+            </option>
+          </select>
+        </div>
       </div>
       <button type="submit" class="search-btn">Apply Filters</button>
 

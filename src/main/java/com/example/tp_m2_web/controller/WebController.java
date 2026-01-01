@@ -35,10 +35,11 @@ public class WebController {
             @RequestParam(required = false) List<String> keywords,
             @RequestParam(required = false) Condition condition,
             @RequestParam(required = false) String geoZone,
+            @RequestParam(required = false) Boolean deliveryInPerson,
             Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        model.addAttribute("announcements", announcementService.search(keywords, condition, geoZone));
+        model.addAttribute("announcements", announcementService.search(keywords, condition, geoZone, deliveryInPerson));
         model.addAttribute("conditions", Condition.values());
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
