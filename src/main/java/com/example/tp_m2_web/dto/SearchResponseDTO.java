@@ -11,5 +11,6 @@ public record SearchResponseDTO(
     List<String> keywords,
     String geoZone,
     boolean deliveryInPerson,
-    boolean notificationEnabled
+    boolean notificationEnabled,
+    UUID userId
 ) {}
