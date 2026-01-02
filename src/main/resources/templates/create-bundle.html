@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <title>Create Bundle</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link th:replace="~{fragments/header :: header-styles}" />
+  <link th:replace="~{fragments/header :: header-scripts}" />
+
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.15);
+      --card-border-selected: #38bdf8;
+      --text-main: #ffffff;
+      --text-muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      padding: 4rem 2rem;
+    }
+
+    h1 { text-align: center; font-size: 3rem; margin-bottom: 3rem; }
+
+    .announcements {
+      max-width: 1100px;
+      margin: 0 auto 3rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .card {
+      position: relative;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 1.8rem;
+      border: 2px solid var(--card-border);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.35s ease, border-color 0.3s;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card.selected { border-color: var(--card-border-selected); }
+
+    .title { font-size: 1.4rem; font-weight: 600; margin: 0; }
+    .description { color: var(--text-muted); margin: 1rem 0; }
+    .footer { margin-top: 1rem; font-size: 0.85rem; }
+
+    .create-btn {
+      display: block;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header th:replace="~{fragments/header :: header-nav}"></header>
+
+  <h1>Select Announcements for Bundle</h1>
+
+  <div class="announcements" id="announcementsList">
+    <div class="card" th:each="a : ${announcements}" th:attr="data-id=${a.id}">
+      <h2 class="title" th:text="${a.title}"></h2>
+      <p class="description" th:text="${a.description}"></p>
+      <div class="footer">
+        <span th:text="${a.condition.label}"></span> |
+        <span th:text="${a.geoZone}"></span>
+      </div>
+    </div>
+  </div>
+
+  <button class="create-btn" onclick="createBundle()">Create Bundle</button>
+
+  <script th:inline="javascript">
+    const selectedIds = new Set();
+    const cards = document.querySelectorAll('.card');
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        const id = card.getAttribute('data-id');
+        if (selectedIds.has(id)) {
+          selectedIds.delete(id);
+          card.classList.remove('selected');
+        } else {
+          selectedIds.add(id);
+          card.classList.add('selected');
+        }
+      });
+    });
+
+    function createBundle() {
+      if (selectedIds.size === 0) {
+        alert("Select at least one announcement!");
+        return;
+      }
+
+      const body = { announcementIds: Array.from(selectedIds) };
+
+      fetch('/api/bundles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      })
+      .then(res => {
+        if (res.ok) {
+          window.location.href = "/bundles";
+        } else {
+          res.json().then(data => alert("Error: " + (data.message || res.status)));
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>

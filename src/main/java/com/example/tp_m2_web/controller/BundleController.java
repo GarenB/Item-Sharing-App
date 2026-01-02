@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
 import java.util.UUID;
+import java.util.stream.StreamSupport;
 
 @RestController
 @RequestMapping("/api/bundles")
@@ -46,4 +47,12 @@ public class BundleController {
         Bundle bundle = bundleService.findById(id);
         return ResponseEntity.ok(bundleMapper.toDTO(bundle));
     }
+
+    @GetMapping
+    public Iterable<BundleResponseDTO> findAll() {
+        return StreamSupport.stream(bundleService.findAll().spliterator(), false)
+                .map(bundleMapper::toDTO)
+                .toList();
+    }
+
 }

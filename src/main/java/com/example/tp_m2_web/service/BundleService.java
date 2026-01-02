@@ -1,6 +1,9 @@
 package com.example.tp_m2_web.service;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -122,6 +125,14 @@ public class BundleService {
         }
 
         return entity;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Bundle> findAll() {
+        return StreamSupport
+                .stream(bundleRepository.findAll().spliterator(), false)
+                .map(this::fromEntity)
+                .collect(Collectors.toList());
     }
 
 }

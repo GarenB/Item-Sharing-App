@@ -1,5 +1,6 @@
 package com.example.tp_m2_web.service;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -126,4 +127,17 @@ public class AnnouncementService {
         announcement.setId(entity.getId());
         return announcement;
     }
+
+    public List<Announcement> findAnnouncementsOfUser(String username) {
+        Assert.notNull(username, "username cannot be null");
+
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        return repository.findByUserId(user.getId())
+                .stream()
+                .map(this::fromEntity)
+                .collect(Collectors.toList());
+    }
+
 }
