@@ -1,5 +1,6 @@
 package com.example.tp_m2_web.controller;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.StreamSupport;
 
@@ -40,11 +41,12 @@ public class AnnouncementController {
 
     @GetMapping
     public Iterable<AnnouncementResponseDTO> findAll(
-        @RequestParam(required = false) String keyword,
+        @RequestParam(required = false) List<String> keywords,
         @RequestParam(required = false) com.example.tp_m2_web.model.Condition condition,
-        @RequestParam(required = false) String geoZone
+        @RequestParam(required = false) String geoZone,
+        @RequestParam(required = false) com.example.tp_m2_web.model.DeliveryMethod deliveryMethod
     ) {
-        return StreamSupport.stream(service.search(keyword, condition, geoZone).spliterator(), false)
+        return StreamSupport.stream(service.search(keywords, condition, geoZone, deliveryMethod).spliterator(), false)
                 .map(mapper::toDTO)
                 .toList();
     }

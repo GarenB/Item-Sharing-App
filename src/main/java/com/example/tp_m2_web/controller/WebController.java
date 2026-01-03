@@ -15,35 +15,42 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.domain.Bundle;
+import com.example.tp_m2_web.domain.Search;
 import com.example.tp_m2_web.model.Condition;
+import com.example.tp_m2_web.model.DeliveryMethod;
 import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.AnnouncementService;
 import com.example.tp_m2_web.service.BundleService;
+import com.example.tp_m2_web.service.SearchService;
 
 @Controller
 public class WebController {
 
     private final AnnouncementService announcementService;
     private final UserRepository userRepository;
+    private final SearchService searchService;
     private final BundleService bundleService;
 
-    public WebController(AnnouncementService announcementService, UserRepository userRepository,
+    public WebController(AnnouncementService announcementService, SearchService searchService,
+            UserRepository userRepository,
             BundleService bundleService) {
         this.announcementService = announcementService;
         this.userRepository = userRepository;
+        this.searchService = searchService;
         this.bundleService = bundleService;
     }
 
     @GetMapping("/announcements")
     public String announcementsPage(
-            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) List<String> keywords,
             @RequestParam(required = false) Condition condition,
             @RequestParam(required = false) String geoZone,
+            @RequestParam(required = false) DeliveryMethod deliveryMethod,
             Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        model.addAttribute("announcements", announcementService.search(keyword, condition, geoZone));
+        model.addAttribute("announcements", announcementService.search(keywords, condition, geoZone, deliveryMethod));
         model.addAttribute("conditions", Condition.values());
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
@@ -103,6 +110,45 @@ public class WebController {
         return "search";
     }
 
+    @GetMapping("/searches")
+    public String mySearchesPage(Model model) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        model.addAttribute("savedSearches", searchService.findByUserId(user.getId()));
+        model.addAttribute("activePage", "searches");
+
+        return "searches";
+    }
+
+    @GetMapping("/searches/{searchId}")
+    public String viewSavedSearch(
+            @PathVariable UUID searchId,
+            Model model) {
+
+        Search savedSearch = searchService.findById(searchId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        List<Announcement> results = announcementService.search(
+                savedSearch.getKeywords(),
+                savedSearch.getCondition(),
+                savedSearch.getGeoZone(),
+                savedSearch.getDeliveryMethod());
+
+        model.addAttribute("announcements", results);
+        model.addAttribute("savedSearch", savedSearch);
+        model.addAttribute("conditions", Condition.values());
+
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        UserEntity user = userRepository.findByUsername(auth.getName()).orElse(null);
+        model.addAttribute("currentUserId", user != null ? user.getId() : null);
+
+        return "announcement-list";
+    }
+
     @GetMapping("/bundles/new")
     public String createBundlePage(Model model) {
 
@@ -130,5 +176,4 @@ public class WebController {
                 .orElse(null));
         return "bundles-list";
     }
-
 }

@@ -46,6 +46,13 @@ public class SearchService {
                 .collect(Collectors.toList());
     }
 
+    public Iterable<Search> findByUserId(UUID userId) {
+    Assert.notNull(userId, "userId cannot be null");
+    return repository.findByUserId(userId).stream()
+            .map(this::fromEntity)
+            .collect(Collectors.toList());
+    }
+
     public Search create(SearchCreateDTO dto, String username) {
         Assert.notNull(dto, "dto cannot be null");
         UserEntity user = userRepository.findByUsername(username)
@@ -90,7 +97,7 @@ public class SearchService {
         entity.setCondition(search.getCondition());
         entity.setKeywords(search.getKeywords());
         entity.setGeoZone(search.getGeoZone());
-        entity.setDeliveryInPerson(search.getDeliveryInPerson());
+        entity.setDeliveryMethod(search.getDeliveryMethod());
         entity.setUserId(search.getUserId());
         entity.setNotificationEnabled(search.getNotificationEnabled());
         return entity;
@@ -103,7 +110,7 @@ public class SearchService {
                 entity.getCondition(),
                 entity.getKeywords(),
                 entity.getGeoZone(),
-                entity.getDeliveryInPerson(),
+                entity.getDeliveryMethod(),
                 entity.getUserId(),
                 entity.getNotificationEnabled()
         );

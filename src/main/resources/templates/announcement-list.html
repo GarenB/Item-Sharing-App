@@ -94,6 +94,20 @@
         transition: transform 0.2s;
       }
 
+      .save-search-btn {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 12px;
+        border: 1px solid;
+        margin-top: 0.6rem;
+        background: var(--accent-soft);
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.2s;
+        color: white;
+      }
+
       /* Announcement List Styles */
       h1 {
         text-align: center;
@@ -195,23 +209,49 @@
         text-decoration: none;
         box-shadow: 0 5px 25px rgba(56, 189, 248, 0.35);
       }
+      .keyword-row {
+        display: flex;
+        gap: 0.6rem;
+        margin-bottom: 0.6rem;
+      }
+      .keyword-input {
+        flex: 1;
+      }
+      .remove-keyword:hover {
+        border-color: #f87171 !important;
+        color: #f87171 !important;
+      }
     </style>
   </head>
 
   <body>
     <header th:replace="~{fragments/header :: header-nav}"></header>
 
-    <form th:action="@{/announcements}" method="get" class="search-container">
+    <form
+      th:action="${savedSearch != null ? '/searches/' + savedSearch.id : '/announcements'}"
+      method="get"
+      class="search-container"
+    >
       <h2 style="margin-top: 0">Search Filters</h2>
       <div class="filter-grid">
-        <div class="form-group">
-          <label>Keyword</label>
-          <input
-            type="text"
-            name="keyword"
-            th:value="${param.keyword}"
-            placeholder="Title or description..."
-          />
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label>Filter by Specific Keywords</label>
+          <div id="keywords-container"></div>
+          <button
+            type="button"
+            id="addKeywordBtn"
+            class="add-btn"
+            style="
+              border: 1px solid;
+              margin-top: 0.6rem;
+              background: var(--accent-soft);
+              color: var(--accent);
+              width: auto;
+              align-self: flex-start;
+            "
+          >
+            + Add search keyword
+          </button>
         </div>
         <div class="form-group">
           <label>Condition</label>
@@ -221,7 +261,7 @@
               th:each="c : ${conditions}"
               th:value="${c.name()}"
               th:text="${c.label}"
-              th:selected="${#strings.equals(param.condition, c.name())}"
+              th:selected="${savedSearch != null ? savedSearch.condition == c : #strings.equals(param.condition, c.name())}"
             ></option>
           </select>
         </div>
@@ -230,13 +270,72 @@
           <input
             type="text"
             name="geoZone"
-            th:value="${param.geoZone}"
+            th:value="${savedSearch != null ? savedSearch.geoZone : param.geoZone}"
             placeholder="e.g. Paris"
           />
         </div>
+        <div class="form-group">
+          <label>Delivery Method</label>
+          <select name="deliveryMethod">
+            <option value="">Any Method</option>
+            <option
+              value="IN_PERSON"
+              th:selected="${savedSearch != null ? savedSearch.deliveryMethod?.name() == 'IN_PERSON' : #strings.equals(param.deliveryMethod, 'IN_PERSON')}"
+            >
+              In Person
+            </option>
+            <option
+              value="SHIPPED"
+              th:selected="${savedSearch != null ? savedSearch.deliveryMethod?.name() == 'SHIPPED' : #strings.equals(param.deliveryMethod, 'SHIPPED')}"
+            >
+              Shipped
+            </option>
+          </select>
+        </div>
+        <div class="form-group" th:if="${currentUserId != null}">
+          <label>Notifications</label>
+          <select id="notificationEnabled">
+            <option
+              value="true"
+              th:selected="${savedSearch != null ? savedSearch.notificationEnabled == true : false}"
+            >
+              Enabled
+            </option>
+            <option
+              value="false"
+              th:selected="${savedSearch != null ? savedSearch.notificationEnabled == false : true}"
+            >
+              Disabled
+            </option>
+          </select>
+        </div>
       </div>
-      <button type="submit" class="search-btn">Apply Filters</button>
+      <div class="form-group" style="margin-top: 1rem">
+        <button
+          th:if="${savedSearch != null}"
+          type="button"
+          class="search-btn"
+          onclick="updateAndApplySearch()"
+          th:data-search-id="${savedSearch.id}"
+        >
+          Update and Apply Filters
+        </button>
 
+        <div
+          th:if="${savedSearch == null}"
+          style="display: flex; flex-direction: column; gap: 0.6rem"
+        >
+          <button type="submit" class="search-btn">Apply Filters</button>
+          <button
+            th:if="${currentUserId != null}"
+            type="button"
+            class="save-search-btn"
+            onclick="saveSearch()"
+          >
+            Save Search
+          </button>
+        </div>
+      </div>
       <a
         th:href="@{/announcements}"
         style="
@@ -322,6 +421,35 @@
     </div>
 
     <script th:inline="javascript">
+      document.addEventListener("DOMContentLoaded", () => {
+        const addKeywordBtn = document.getElementById("addKeywordBtn");
+        const keywordsContainer = document.getElementById("keywords-container");
+
+        function createKeywordRow(value = "") {
+          const row = document.createElement("div");
+          row.className = "keyword-row";
+          row.innerHTML = `
+            <input type="text" name="keywords" class="keyword-input" placeholder="Enter keyword" value="${value}" />
+            <button type="button" class="remove-keyword" style="background: transparent; border: 1px solid var(--card-border); color: white; border-radius: 8px; cursor: pointer; padding: 0 10px;">✕</button>
+        `;
+          row
+            .querySelector(".remove-keyword")
+            .addEventListener("click", () => row.remove());
+          keywordsContainer.appendChild(row);
+        }
+
+        addKeywordBtn.addEventListener("click", () => createKeywordRow());
+
+        const savedSearch = /*[[${savedSearch}]]*/ null;
+
+        if (savedSearch && savedSearch.keywords) {
+          savedSearch.keywords.forEach((kw) => createKeywordRow(kw));
+        } else {
+          const urlParams = new URLSearchParams(window.location.search);
+          const existingKeywords = urlParams.getAll("keywords");
+          existingKeywords.forEach((kw) => createKeywordRow(kw));
+        }
+      });
       function deleteAnnouncement(button) {
         const id = button.getAttribute("data-id");
         if (confirm("Are you sure?")) {
@@ -331,6 +459,75 @@
             }
           );
         }
+      }
+      async function saveSearch() {
+        const searchData = collectFormData();
+        try {
+          const response = await fetch("/api/searches", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(searchData),
+          });
+
+          if (response.ok) {
+            alert(
+              "Saved ! your saved searches can be found in the Searches page"
+            );
+          } else {
+            alert("Failed to save search. Please try again.");
+          }
+        } catch (error) {
+          console.error("Error saving search:", error);
+          alert("An error occurred.");
+        }
+      }
+      async function updateAndApplySearch() {
+        const button = document.querySelector(
+          '[onclick="updateAndApplySearch()"]'
+        );
+        const searchId = button.getAttribute("data-search-id");
+        const searchData = collectFormData();
+
+        try {
+          const response = await fetch(`/api/searches/${searchId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(searchData),
+          });
+
+          if (response.ok) {
+            const params = new URLSearchParams();
+            if (searchData.condition)
+              params.set("condition", searchData.condition);
+            if (searchData.geoZone) params.set("geoZone", searchData.geoZone);
+            if (searchData.deliveryMethod)
+              params.set("deliveryMethod", searchData.deliveryMethod);
+            searchData.keywords.forEach((kw) => params.append("keywords", kw));
+            window.location.href = `/searches/${searchId}?` + params.toString();
+          } else {
+            alert("Failed to update database.");
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      function collectFormData() {
+        const keywords = Array.from(document.querySelectorAll(".keyword-input"))
+          .map((input) => input.value.trim())
+          .filter(Boolean);
+
+        return {
+          condition:
+            document.querySelector('select[name="condition"]').value || null,
+          keywords: keywords,
+          geoZone: document.querySelector('input[name="geoZone"]').value || "",
+          deliveryMethod:
+            document.querySelector('select[name="deliveryMethod"]').value ||
+            null,
+          notificationEnabled:
+            document.getElementById("notificationEnabled").value === "true",
+        };
       }
     </script>
   </body>

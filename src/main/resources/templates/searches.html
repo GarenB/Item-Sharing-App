@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>My Saved Searches</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link th:replace="~{fragments/header :: header-styles}" />
+
+    <style>
+      :root {
+        --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        --card-bg: rgba(255, 255, 255, 0.08);
+        --card-border: rgba(255, 255, 255, 0.15);
+        --text-main: #ffffff;
+        --text-muted: #cbd5e1;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+        --success: #10b981;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-main);
+        padding: 4rem 2rem;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 3rem;
+        letter-spacing: -0.04em;
+      }
+
+      .search-grid {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2rem;
+      }
+
+      .card {
+        position: relative;
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        border-radius: 20px;
+        padding: 1.8rem;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      .notif-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.3rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .notif-enabled {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--success);
+      }
+      .notif-disabled {
+        background: rgba(248, 113, 113, 0.2);
+        color: #f87171;
+      }
+
+      .filter-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.3rem;
+        display: block;
+      }
+
+      .filter-value {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 1.2rem;
+        display: block;
+      }
+
+      .keyword-pill {
+        display: inline-block;
+        background: var(--accent-soft);
+        color: var(--accent);
+        padding: 0.2rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        margin-right: 0.4rem;
+        margin-bottom: 0.4rem;
+      }
+
+      .btn-delete {
+        width: 100%;
+        margin-top: 1rem;
+        padding: 0.6rem;
+        border-radius: 10px;
+        background: transparent;
+        border: 1px solid rgba(248, 113, 113, 0.4);
+        color: #f87171;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .btn-delete:hover {
+        background: rgba(248, 113, 113, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <header th:replace="~{fragments/header :: header-nav}"></header>
+
+    <h1>My Saved Searches</h1>
+
+    <div class="search-grid">
+      <div
+        class="card"
+        th:each="s : ${savedSearches}"
+        th:data-id="${s.id}"
+        onclick="goToSearch(this)"
+      >
+        <span
+          th:class="|notif-badge ${s.notificationEnabled ? 'notif-enabled' : 'notif-disabled'}|"
+          th:text="${s.notificationEnabled ? 'Notifs On' : 'Notifs Off'}"
+        >
+        </span>
+
+        <span class="filter-label">Condition</span>
+        <span
+          class="filter-value"
+          th:text="${s.condition != null ? s.condition.label : 'Any'}"
+        ></span>
+
+        <span class="filter-label">Geographic Zone</span>
+        <span
+          class="filter-value"
+          th:text="${#strings.isEmpty(s.geoZone) ? 'All Regions' : s.geoZone}"
+        ></span>
+
+        <span class="filter-label">Delivery</span>
+        <span class="filter-value" th:switch="${s.deliveryMethod?.name()}">
+          <span th:case="'IN_PERSON'">In Person Only</span>
+          <span th:case="'SHIPPED'">Shipped Only</span>
+          <span th:case="*">Any Method</span>
+        </span>
+
+        <span class="filter-label">Required Keywords</span>
+        <div style="margin-bottom: 1rem">
+          <span
+            th:each="kw : ${s.keywords}"
+            class="keyword-pill"
+            th:text="${kw}"
+          ></span>
+          <span th:if="${#lists.isEmpty(s.keywords)}" class="filter-value"
+            >None</span
+          >
+        </div>
+
+        <button class="btn-delete" th:attr="onclick=|deleteSearch('${s.id}')|">
+          Delete Search
+        </button>
+      </div>
+    </div>
+
+    <script>
+      function goToSearch(element) {
+        const id = element.getAttribute("data-id");
+        window.location.href = "/searches/" + id;
+      }
+      async function deleteSearch(id) {
+        if (confirm("Stop tracking this search?")) {
+          const res = await fetch(`/api/searches/${id}`, { method: "DELETE" });
+          if (res.ok) window.location.reload();
+        }
+      }
+    </script>
+  </body>
+</html>

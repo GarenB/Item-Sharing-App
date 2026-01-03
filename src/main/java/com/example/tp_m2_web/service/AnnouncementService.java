@@ -17,6 +17,7 @@ import com.example.tp_m2_web.dto.AnnouncementCreateDTO;
 import com.example.tp_m2_web.mapper.AnnouncementMapper;
 import com.example.tp_m2_web.model.AnnouncementEntity;
 import com.example.tp_m2_web.model.Condition;
+import com.example.tp_m2_web.model.DeliveryMethod;
 import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.AnnouncementRepository;
 import com.example.tp_m2_web.repository.UserRepository;
@@ -48,16 +49,29 @@ public class AnnouncementService {
                 .collect(Collectors.toList());
     }
 
-    public Iterable<Announcement> search(String keyword, Condition condition, String geoZone) {
-        if (keyword == null && condition == null && geoZone == null) {
-            return findAll();
-        }
+public List<Announcement> search(List<String> keywords, Condition condition, String geoZone, DeliveryMethod deliveryMethod) {
+    Iterable<AnnouncementEntity> entities = repository.searchAnnouncements(null, condition, geoZone);
 
-        return StreamSupport
-                .stream(repository.searchAnnouncements(keyword, condition, geoZone).spliterator(), false)
-                .map(this::fromEntity)
-                .collect(Collectors.toList());
-    }
+    return StreamSupport.stream(entities.spliterator(), false)
+            .map(this::fromEntity)
+            .filter(a -> {
+                if (deliveryMethod == null) return true;
+                boolean searchCriteria = (deliveryMethod == DeliveryMethod.IN_PERSON); 
+                return a.getDeliveryInPerson() == searchCriteria;
+            })
+            .filter(a -> {
+                if (keywords == null || keywords.isEmpty() || keywords.stream().allMatch(String::isBlank)) {
+                    return true;
+                }
+                
+                return keywords.stream()
+                        .filter(kw -> kw != null && !kw.isBlank())
+                        .allMatch(searchWord -> a.getKeywords().stream()
+                                .anyMatch(announcementWord -> 
+                                    announcementWord.equalsIgnoreCase(searchWord.trim())));
+            })
+            .collect(Collectors.toList());
+}
 
     public Announcement create(AnnouncementCreateDTO dto, String username) {
         Assert.notNull(dto, "Announcement dto cannot be null");
