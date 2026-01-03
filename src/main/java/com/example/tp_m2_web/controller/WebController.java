@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.domain.Bundle;
 import com.example.tp_m2_web.domain.Search;
+import com.example.tp_m2_web.domain.User;
 import com.example.tp_m2_web.model.Condition;
 import com.example.tp_m2_web.model.DeliveryMethod;
 import com.example.tp_m2_web.model.UserEntity;
@@ -23,6 +24,7 @@ import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.AnnouncementService;
 import com.example.tp_m2_web.service.BundleService;
 import com.example.tp_m2_web.service.SearchService;
+import com.example.tp_m2_web.service.UserService;
 
 @Controller
 public class WebController {
@@ -31,14 +33,16 @@ public class WebController {
     private final UserRepository userRepository;
     private final SearchService searchService;
     private final BundleService bundleService;
+    private final UserService userService;
 
     public WebController(AnnouncementService announcementService, SearchService searchService,
             UserRepository userRepository,
-            BundleService bundleService) {
+            BundleService bundleService, UserService userService) {
         this.announcementService = announcementService;
         this.userRepository = userRepository;
         this.searchService = searchService;
         this.bundleService = bundleService;
+        this.userService = userService;
     }
 
     @GetMapping("/announcements")
@@ -120,6 +124,7 @@ public class WebController {
 
         model.addAttribute("savedSearches", searchService.findByUserId(user.getId()));
         model.addAttribute("activePage", "searches");
+        model.addAttribute("currentUserId", user != null ? user.getId() : null);
 
         return "searches";
     }
@@ -175,5 +180,18 @@ public class WebController {
                 .map(UserEntity::getId)
                 .orElse(null));
         return "bundles-list";
+    }
+
+    @GetMapping("/users/{userId}/favorites")
+    public String getFavoritesPage(@PathVariable UUID userId, Model model) {
+        User user = userService.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        List<Announcement> favoriteAnnouncements = announcementService.findAllByIds(user.getFavoritesIds());
+
+        model.addAttribute("announcements", favoriteAnnouncements);
+        model.addAttribute("activePage", "favorites");
+        model.addAttribute("currentUserId", user != null ? user.getId() : null);
+        return "favorites";
     }
 }

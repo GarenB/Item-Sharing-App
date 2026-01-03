@@ -1,5 +1,6 @@
 package com.example.tp_m2_web.mapper;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
@@ -30,12 +31,14 @@ public class UserMapper {
         UUID id = null;
         String username = null;
         String email = null;
+        List<UUID> favoritesIds = user.getFavoritesIds() != null 
+                                  ? user.getFavoritesIds() 
+                                  : List.of();
 
         id = user.getId();
         username = user.getUsername();
         email = user.getEmail();
-
-        UserResponseDTO userResponseDTO = new UserResponseDTO( id, username, email );
+        UserResponseDTO userResponseDTO = new UserResponseDTO( id, username, email, favoritesIds );
 
         return userResponseDTO;
     }
@@ -48,12 +51,13 @@ public class UserMapper {
         String username = null;
         String email = null;
         String password = null;
+        List<UUID> emptyFavorites = List.of();
 
         username = dto.username();
         email = dto.email();
         password = dto.password();
 
-        User user = new User( username, email, password );
+        User user = new User( username, email, password, emptyFavorites );
 
         return user;
     }

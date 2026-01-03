@@ -157,4 +157,18 @@ public List<Announcement> search(List<String> keywords, Condition condition, Str
                 .collect(Collectors.toList());
     }
 
+    public List<Announcement> findAllByIds(List<UUID> ids) {
+        Assert.notNull(ids, "ids list cannot be null");
+        
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+
+        Iterable<AnnouncementEntity> entities = repository.findAllById(ids);
+
+        return StreamSupport.stream(entities.spliterator(), false)
+                .map(this::fromEntity)
+                .collect(Collectors.toList());
+    }
+
 }
