@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Inbox</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link th:replace="~{fragments/header :: header-styles}" />
+    <link th:replace="~{fragments/header :: header-scripts}" />
+
+    <style>
+      :root {
+        --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        --card-bg: rgba(255, 255, 255, 0.08);
+        --card-border: rgba(255, 255, 255, 0.15);
+        --text-main: #ffffff;
+        --text-muted: #cbd5e1;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-main);
+        padding: 4rem 2rem;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 2.6rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .inbox {
+        max-width: 900px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+      }
+
+      .message-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 18px;
+        padding: 1.5rem 1.8rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+      }
+
+      .message-card:hover {
+        background: var(--accent-soft);
+        transform: translateY(-2px);
+      }
+
+      .message-left {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .sender {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .preview {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        max-width: 500px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .date {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .empty {
+        text-align: center;
+        color: var(--text-muted);
+        margin-top: 4rem;
+        font-size: 1.1rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header th:replace="~{fragments/header :: header-nav}"></header>
+
+    <h1>Inbox</h1>
+
+    <div class="inbox" th:if="${!#lists.isEmpty(messages)}">
+      <div
+        class="message-card"
+        th:each="m : ${messages}"
+        th:data-url="'/messages/conversation/' + ${m.senderId}"
+        onclick="navigateTo(this)"
+      >
+        <div class="message-left">
+          <div class="sender" th:text="${m.senderUsername}"></div>
+          <div class="preview" th:text="${m.content}"></div>
+        </div>
+
+        <div class="date">
+          <span
+            th:text="${#temporals.format(m.sentAt, 'dd/MM/yyyy HH:mm')}"
+          ></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(messages)}">
+      No messages yet 📭
+    </div>
+
+    <script>
+      function navigateTo(element) {
+        const url = element.getAttribute("data-url");
+        if (url) {
+          window.location.href = url;
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,7 +1,7 @@
 package com.example.tp_m2_web.controller;
 
 import java.util.UUID;
-import java.util.stream.StreamSupport;
+import java.util.List;
 
 import jakarta.validation.Valid;
 
@@ -11,10 +11,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import com.example.tp_m2_web.domain.Message;
 import com.example.tp_m2_web.dto.MessageCreateDTO;
 import com.example.tp_m2_web.dto.MessageResponseDTO;
-import com.example.tp_m2_web.mapper.MessageMapper;
 import com.example.tp_m2_web.service.MessageService;
 
 @RestController
@@ -22,12 +20,9 @@ import com.example.tp_m2_web.service.MessageService;
 public class MessageController {
 
     private final MessageService messageService;
-    private final MessageMapper messageMapper;
 
-    public MessageController(MessageService messageService,
-            MessageMapper messageMapper) {
+    public MessageController(MessageService messageService) {
         this.messageService = messageService;
-        this.messageMapper = messageMapper;
     }
 
     @PostMapping
@@ -35,41 +30,20 @@ public class MessageController {
             @Valid @RequestBody MessageCreateDTO dto,
             @AuthenticationPrincipal UserDetails userDetails) {
 
-        Message message = messageService.sendMessage(
-                dto,
-                userDetails.getUsername());
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(messageMapper.toDTO(message));
+        MessageResponseDTO response = messageService.sendMessage(dto, userDetails.getUsername());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/conversation/{otherUserId}")
-    public Iterable<MessageResponseDTO> getConversation(
+    public List<MessageResponseDTO> getConversation(
             @PathVariable UUID otherUserId,
             @AuthenticationPrincipal UserDetails userDetails) {
 
-        return StreamSupport
-                .stream(
-                        messageService
-                                .getConversation(userDetails.getUsername(), otherUserId)
-                                .spliterator(),
-                        false)
-                .map(messageMapper::toDTO)
-                .toList();
+        return messageService.getConversation(userDetails.getUsername(), otherUserId);
     }
 
     @GetMapping("/inbox")
-    public Iterable<MessageResponseDTO> inbox(
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        return StreamSupport
-                .stream(
-                        messageService
-                                .getInbox(userDetails.getUsername())
-                                .spliterator(),
-                        false)
-                .map(messageMapper::toDTO)
-                .toList();
+    public List<MessageResponseDTO> inbox(@AuthenticationPrincipal UserDetails userDetails) {
+        return messageService.getInbox(userDetails.getUsername());
     }
 }

@@ -16,7 +16,16 @@ public interface MessageMapper {
     @Mapping(target = "sentAt", ignore = true)
     Message updateFromDto(MessageCreateDTO dto, @MappingTarget Message existing);
 
-    MessageResponseDTO toDTO(Message message);
+    default MessageResponseDTO toDTO(Message message, String senderUsername, String receiverUsername) {
+        return new MessageResponseDTO(
+                message.getId(),
+                message.getSenderId(),
+                message.getReceiverId(),
+                senderUsername,
+                receiverUsername,
+                message.getContent(),
+                message.getSentAt());
+    }
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "senderId", ignore = true)

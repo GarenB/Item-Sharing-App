@@ -1,5 +1,6 @@
 package com.example.tp_m2_web.controller;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.domain.Bundle;
 import com.example.tp_m2_web.domain.Search;
+import com.example.tp_m2_web.dto.MessageResponseDTO;
 import com.example.tp_m2_web.model.Condition;
 import com.example.tp_m2_web.model.DeliveryMethod;
 import com.example.tp_m2_web.model.UserEntity;
@@ -23,6 +25,7 @@ import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.AnnouncementService;
 import com.example.tp_m2_web.service.BundleService;
 import com.example.tp_m2_web.service.SearchService;
+import com.example.tp_m2_web.service.MessageService;
 
 @Controller
 public class WebController {
@@ -31,14 +34,16 @@ public class WebController {
     private final UserRepository userRepository;
     private final SearchService searchService;
     private final BundleService bundleService;
+    private final MessageService messageService;
 
     public WebController(AnnouncementService announcementService, SearchService searchService,
             UserRepository userRepository,
-            BundleService bundleService) {
+            BundleService bundleService, MessageService messageService) {
         this.announcementService = announcementService;
         this.userRepository = userRepository;
         this.searchService = searchService;
         this.bundleService = bundleService;
+        this.messageService = messageService;
     }
 
     @GetMapping("/announcements")
@@ -176,4 +181,20 @@ public class WebController {
                 .orElse(null));
         return "bundles-list";
     }
+
+    @GetMapping("/messages/inbox")
+    public String inbox(Model model) {
+
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+
+        List<MessageResponseDTO> messages = messageService.getInbox(username);
+
+        model.addAttribute("messages", messages);
+        model.addAttribute("currentUserId", userRepository.findByUsername(username)
+                .map(UserEntity::getId)
+                .orElse(null));
+        return "messages-inbox";
+    }
+
 }

@@ -39,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/searches/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/searches/**").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/searches/**").authenticated()
+                        .requestMatchers("/api/messages/**").authenticated()
                         .anyRequest().permitAll())
                 .userDetailsService(userDetailsServiceImpl)
                 .httpBasic(httpBasic -> {
