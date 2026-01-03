@@ -80,6 +80,23 @@ public class WebController {
         return "announcement-list";
     }
 
+    @GetMapping("/announcements/{id}")
+    public String viewAnnouncement(@PathVariable UUID id, Model model, @AuthenticationPrincipal UserDetails userDetails) {
+        Announcement announcement = announcementService.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        
+        model.addAttribute("a", announcement);
+
+        if (userDetails != null) {
+            UserEntity user = userRepository.findByUsername(userDetails.getUsername()).orElse(null);
+            if (user != null) {
+                model.addAttribute("currentUserId", user.getId());
+                model.addAttribute("favoriteIds", user.getFavoritesIds());
+            }
+        }
+        return "announcement-detail";
+    }
+
     @GetMapping("/announcements/new")
     public String createAnnouncementForm(Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();

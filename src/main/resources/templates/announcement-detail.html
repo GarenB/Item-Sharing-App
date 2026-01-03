@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title th:text="${a.title} + ' - Details'">Details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link th:replace="~{fragments/header :: header-styles}" />
+
+    <style>
+      :root {
+        --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        --card-bg: rgba(255, 255, 255, 0.08);
+        --card-border: rgba(255, 255, 255, 0.15);
+        --text-main: #ffffff;
+        --text-muted: #cbd5e1;
+        --accent: #38bdf8;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-main);
+        padding: 4rem 1rem;
+      }
+      .detail-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--card-border);
+        border-radius: 24px;
+        padding: 3rem;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      }
+      .header-area {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+      }
+      h1 {
+        font-size: 2.5rem;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .badge-group {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+      }
+
+      .main-content {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: var(--text-muted);
+        border-top: 1px solid var(--card-border);
+        padding-top: 2rem;
+        margin-bottom: 3rem;
+      }
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 2rem;
+        background: rgba(0, 0, 0, 0.2);
+        padding: 1.5rem;
+        border-radius: 16px;
+        margin-bottom: 3rem;
+      }
+      .info-item label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 0.4rem;
+      }
+      .info-item span {
+        font-weight: 600;
+        font-size: 1rem;
+      }
+
+      .action-bar {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--card-border);
+        padding-top: 2rem;
+      }
+      .btn {
+        padding: 0.8rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #0f172a;
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1px solid var(--card-border);
+        color: white;
+      }
+      .btn-danger {
+        background: rgba(248, 113, 113, 0.2);
+        color: #f87171;
+        border: 1px solid rgba(248, 113, 113, 0.3);
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.1);
+      }
+
+      .btn-favorite {
+        font-size: 1.5rem;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: 0.2s;
+      }
+      .btn-favorite.active {
+        color: #f87171;
+      }
+    </style>
+  </head>
+  <body>
+    <header th:replace="~{fragments/header :: header-nav}"></header>
+
+    <div class="detail-container">
+      <div class="header-area">
+        <div>
+          <h1 th:text="${a.title}">Announcement Title</h1>
+          <div class="badge-group">
+            <span
+              class="condition"
+              th:text="${a.condition.label}"
+              style="
+                background: rgba(56, 189, 248, 0.15);
+                color: #38bdf8;
+                padding: 0.3rem 0.8rem;
+                border-radius: 99px;
+                font-size: 0.8rem;
+              "
+            ></span>
+            <span
+              th:text="${a.deliveryInPerson ? 'In Person' : 'Shipping Available'}"
+              style="
+                background: rgba(16, 185, 129, 0.15);
+                color: #10b981;
+                padding: 0.3rem 0.8rem;
+                border-radius: 99px;
+                font-size: 0.8rem;
+              "
+            ></span>
+          </div>
+        </div>
+
+        <button
+          th:if="${currentUserId != null}"
+          class="btn-favorite"
+          th:classappend="${#lists.contains(favoriteIds, a.id)} ? ' active' : ''"
+          th:attr="onclick=|toggleFavoriteDetail(this, '${currentUserId}', '${a.id}')|"
+        >
+          ❤
+        </button>
+      </div>
+
+      <div class="main-content" th:text="${a.description}">
+        Full announcement description goes here...
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Location</label>
+          <span th:text="${a.geoZone}">Paris, FR</span>
+        </div>
+        <div class="info-item">
+          <label>Published</label>
+          <span
+            th:text="${#temporals.format(a.publicationDate, 'dd MMMM yyyy')}"
+            >01 Jan 2024</span
+          >
+        </div>
+        <div class="info-item">
+          <label>Keywords</label>
+          <span th:text="${#strings.arrayJoin(a.keywords, ', ')}">None</span>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <a href="/announcements" class="btn btn-outline">← Back to List</a>
+
+        <th:block th:if="${currentUserId != null && a.userId == currentUserId}">
+          <a
+            th:href="@{'/announcements/edit/' + ${a.id}}"
+            class="btn btn-primary"
+            >Edit Announcement</a
+          >
+          <button
+            class="btn btn-danger"
+            th:attr="onclick=|deleteDetail('${a.id}')|"
+          >
+            Delete
+          </button>
+        </th:block>
+      </div>
+    </div>
+
+    <script th:inline="javascript">
+      async function toggleFavoriteDetail(button, userId, announcementId) {
+        const response = await fetch(
+          `/api/users/${userId}/favorites/${announcementId}`,
+          { method: "POST" }
+        );
+        if (response.ok) {
+          button.classList.toggle("active");
+        }
+      }
+
+      async function deleteDetail(id) {
+        if (confirm("Delete this announcement permanently?")) {
+          const res = await fetch(`/api/announcements/${id}`, {
+            method: "DELETE",
+          });
+          if (res.ok) window.location.href = "/announcements";
+        }
+      }
+    </script>
+  </body>
+</html>
