@@ -123,7 +123,7 @@
     <div th:if="${bundles != null}" class="bundles">
         <div class="bundle-card" th:each="b, stat : ${bundles}">
             <h2 class="bundle-title" th:text="'Bundle #' + ${stat.count}"></h2>
-            <p th:text="${b.announcements.size()} + ' announcements'"></p>
+            <p th:text="${b.announcements.size() == 0 ? 'No announcements' : b.announcements.size() + ' ' + (b.announcements.size() == 1 ? 'announcement' : 'announcements')}"></p>
 
             <div class="announcements">
                 <div class="announcement-card" th:each="a : ${b.announcements}">
