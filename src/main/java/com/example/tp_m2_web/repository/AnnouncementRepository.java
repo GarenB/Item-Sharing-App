@@ -12,12 +12,13 @@ import com.example.tp_m2_web.model.Condition;
 
 public interface AnnouncementRepository extends JpaRepository<AnnouncementEntity, UUID> {
     @Query("SELECT a FROM AnnouncementEntity a WHERE " +
-           "(:keyword IS NULL OR LOWER(a.title) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
-           "(:condition IS NULL OR a.condition = :condition) AND " +
-           "(:geoZone IS NULL OR LOWER(a.geoZone) LIKE LOWER(CONCAT('%', :geoZone, '%')))")
+            "(:keyword IS NULL OR LOWER(a.title) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
+            "(:condition IS NULL OR a.condition = :condition) AND " +
+            "(:geoZone IS NULL OR LOWER(a.geoZone) LIKE LOWER(CONCAT('%', :geoZone, '%')))")
     List<AnnouncementEntity> searchAnnouncements(
-        @Param("keyword") String keyword, 
-        @Param("condition") Condition condition, 
-        @Param("geoZone") String geoZone
-    );
+            @Param("keyword") String keyword,
+            @Param("condition") Condition condition,
+            @Param("geoZone") String geoZone);
+
+    List<AnnouncementEntity> findByUserId(UUID userId);
 }

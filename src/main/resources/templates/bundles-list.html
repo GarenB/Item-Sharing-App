@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bundles</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link th:replace="~{fragments/header :: header-styles}" />
+    <link th:replace="~{fragments/header :: header-scripts}" />
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.15);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Inter", sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            padding: 4rem 2rem;
+        }
+
+        h1 { text-align: center; font-size: 3rem; font-weight: 700; margin-bottom: 3rem; }
+
+        .bundles {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .bundle-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.8rem;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            transition: transform 0.35s ease, border 0.3s ease;
+        }
+        .bundle-card:hover {
+            transform: translateY(-5px);
+            border: 2px solid var(--accent);
+        }
+
+        .bundle-title {
+            margin: 0 0 1rem 0;
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .announcements {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .announcement-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1rem;
+            border: 1px solid var(--card-border);
+        }
+        .announcement-card h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .announcement-card .description {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .announcement-card .meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+        .announcement-card .condition {
+            display: inline-block;
+            margin-top: 0.5rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+        .actions {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+        .add-btn {
+            padding: 0.8rem 1.6rem;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #0f172a;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 5px 25px rgba(56, 189, 248, 0.35);
+        }
+    </style>
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header-nav}"></header>
+
+    <h1>Bundles</h1>
+
+    <div th:if="${currentUserId != null}" class="actions">
+        <a th:href="@{/bundles/new}" class="add-btn">+ Add Bundle</a>
+    </div>
+
+    <div th:if="${bundles != null}" class="bundles">
+        <div class="bundle-card" th:each="b, stat : ${bundles}">
+            <h2 class="bundle-title" th:text="'Bundle #' + ${stat.count}"></h2>
+            <p th:text="${b.announcements.size() == 0 ? 'No announcements' : b.announcements.size() + ' ' + (b.announcements.size() == 1 ? 'announcement' : 'announcements')}"></p>
+
+            <div class="announcements">
+                <div class="announcement-card" th:each="a : ${b.announcements}">
+                    <h3 th:text="${a.title}"></h3>
+                    <span class="condition" th:text="${a.condition.label}"></span>
+                    <p class="description" th:text="${a.description}"></p>
+                    <div class="meta">
+                        <div><strong th:text="${a.geoZone}"></strong></div>
+                        <div><strong th:text="${#temporals.format(a.publicationDate, 'dd/MM/yyyy')}"></strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

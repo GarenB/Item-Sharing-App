@@ -14,12 +14,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tp_m2_web.domain.Announcement;
+import com.example.tp_m2_web.domain.Bundle;
 import com.example.tp_m2_web.domain.Search;
 import com.example.tp_m2_web.model.Condition;
 import com.example.tp_m2_web.model.DeliveryMethod;
 import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.AnnouncementService;
+import com.example.tp_m2_web.service.BundleService;
 import com.example.tp_m2_web.service.SearchService;
 
 @Controller
@@ -28,11 +30,15 @@ public class WebController {
     private final AnnouncementService announcementService;
     private final UserRepository userRepository;
     private final SearchService searchService;
+    private final BundleService bundleService;
 
-    public WebController(AnnouncementService announcementService, UserRepository userRepository, SearchService searchService) {
+    public WebController(AnnouncementService announcementService, SearchService searchService,
+            UserRepository userRepository,
+            BundleService bundleService) {
         this.announcementService = announcementService;
         this.userRepository = userRepository;
         this.searchService = searchService;
+        this.bundleService = bundleService;
     }
 
     @GetMapping("/announcements")
@@ -95,34 +101,34 @@ public class WebController {
         String username = authentication.getName();
 
         var userOpt = userRepository.findByUsername(username);
-        
+
         model.addAttribute("activePage", "search");
         model.addAttribute("currentUserId", userOpt.map(UserEntity::getId).orElse(null));
         model.addAttribute("username", username);
         model.addAttribute("conditions", Condition.values());
 
-        return "search"; 
+        return "search";
     }
 
     @GetMapping("/searches")
     public String mySearchesPage(Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        
+
         UserEntity user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         model.addAttribute("savedSearches", searchService.findByUserId(user.getId()));
         model.addAttribute("activePage", "searches");
-        
-        return "searches"; 
+
+        return "searches";
     }
 
     @GetMapping("/searches/{searchId}")
     public String viewSavedSearch(
             @PathVariable UUID searchId,
             Model model) {
-        
+
         Search savedSearch = searchService.findById(searchId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
@@ -130,17 +136,44 @@ public class WebController {
                 savedSearch.getKeywords(),
                 savedSearch.getCondition(),
                 savedSearch.getGeoZone(),
-                savedSearch.getDeliveryMethod()
-        );
+                savedSearch.getDeliveryMethod());
 
         model.addAttribute("announcements", results);
         model.addAttribute("savedSearch", savedSearch);
         model.addAttribute("conditions", Condition.values());
-        
+
         var auth = SecurityContextHolder.getContext().getAuthentication();
         UserEntity user = userRepository.findByUsername(auth.getName()).orElse(null);
         model.addAttribute("currentUserId", user != null ? user.getId() : null);
 
         return "announcement-list";
+    }
+
+    @GetMapping("/bundles/new")
+    public String createBundlePage(Model model) {
+
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        List<Announcement> announcements = announcementService.findAnnouncementsOfUser(username);
+
+        model.addAttribute("announcements", announcements);
+        model.addAttribute("currentUserId", userRepository.findByUsername(username)
+                .map(UserEntity::getId)
+                .orElse(null));
+        return "create-bundle";
+    }
+
+    @GetMapping("/bundles")
+    public String bundlesListPage(Model model) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+
+        List<Bundle> bundles = bundleService.findAll();
+
+        model.addAttribute("bundles", bundles);
+        model.addAttribute("currentUserId", userRepository.findByUsername(username)
+                .map(UserEntity::getId)
+                .orElse(null));
+        return "bundles-list";
     }
 }
