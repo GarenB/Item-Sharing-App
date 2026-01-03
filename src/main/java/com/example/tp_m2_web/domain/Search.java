@@ -4,13 +4,14 @@ import java.util.List;
 import java.util.UUID;
 
 import com.example.tp_m2_web.model.Condition;
+import com.example.tp_m2_web.model.DeliveryMethod;
 
 public class Search {
     private UUID id;
     private Condition condition;
     private List<String> keywords;
     private String geoZone;
-    private boolean deliveryInPerson;
+    private DeliveryMethod deliveryMethod;
     private UUID userId;
     private boolean notificationEnabled;
 
@@ -46,12 +47,12 @@ public class Search {
         this.geoZone = geoZone;
     }
 
-    public boolean getDeliveryInPerson() {
-        return deliveryInPerson;
+    public DeliveryMethod getDeliveryMethod() {
+        return deliveryMethod;
     }
 
-    public void setDeliveryInPerson(boolean deliveryInPerson) {
-        this.deliveryInPerson = deliveryInPerson;
+    public void setDeliveryMethod(DeliveryMethod deliveryMethod) {
+        this.deliveryMethod = deliveryMethod;
     }
 
     public UUID getUserId() {
@@ -72,11 +73,11 @@ public class Search {
 
     public Search() {}   
 
-    public Search(Condition condition, List<String> keywords, String geoZone, boolean deliveryInPerson, UUID userId, boolean notificationEnabled) {
+    public Search(Condition condition, List<String> keywords, String geoZone, DeliveryMethod deliveryMethod, UUID userId, boolean notificationEnabled) {
         this.condition = condition;
         this.keywords = keywords;
         this.geoZone = geoZone;
-        this.deliveryInPerson = deliveryInPerson;
+        this.deliveryMethod = deliveryMethod;
         this.userId = userId;
         this.notificationEnabled = notificationEnabled;
     }

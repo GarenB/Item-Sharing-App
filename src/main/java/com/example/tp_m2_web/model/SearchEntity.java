@@ -19,7 +19,7 @@ public class SearchEntity {
     @Enumerated(EnumType.STRING) private Condition condition;
     @ElementCollection private List<String> keywords;
     private String geoZone;
-    private boolean deliveryInPerson;
+    @Enumerated(EnumType.STRING) private DeliveryMethod deliveryMethod;
     @Column(nullable = false) private UUID userId;
     private boolean notificationEnabled;
 
@@ -55,12 +55,12 @@ public class SearchEntity {
         this.geoZone = geoZone;
     }
 
-    public boolean getDeliveryInPerson() {
-        return deliveryInPerson;
+    public DeliveryMethod getDeliveryMethod() {
+        return deliveryMethod;
     }
 
-    public void setDeliveryInPerson(boolean deliveryInPerson) {
-        this.deliveryInPerson = deliveryInPerson;
+    public void setDeliveryMethod(DeliveryMethod deliveryMethod) {
+        this.deliveryMethod = deliveryMethod;
     }
 
     public UUID getUserId() {

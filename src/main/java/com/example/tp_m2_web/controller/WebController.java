@@ -14,20 +14,25 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tp_m2_web.domain.Announcement;
+import com.example.tp_m2_web.domain.Search;
 import com.example.tp_m2_web.model.Condition;
+import com.example.tp_m2_web.model.DeliveryMethod;
 import com.example.tp_m2_web.model.UserEntity;
 import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.AnnouncementService;
+import com.example.tp_m2_web.service.SearchService;
 
 @Controller
 public class WebController {
 
     private final AnnouncementService announcementService;
     private final UserRepository userRepository;
+    private final SearchService searchService;
 
-    public WebController(AnnouncementService announcementService, UserRepository userRepository) {
+    public WebController(AnnouncementService announcementService, UserRepository userRepository, SearchService searchService) {
         this.announcementService = announcementService;
         this.userRepository = userRepository;
+        this.searchService = searchService;
     }
 
     @GetMapping("/announcements")
@@ -35,11 +40,11 @@ public class WebController {
             @RequestParam(required = false) List<String> keywords,
             @RequestParam(required = false) Condition condition,
             @RequestParam(required = false) String geoZone,
-            @RequestParam(required = false) Boolean deliveryInPerson,
+            @RequestParam(required = false) DeliveryMethod deliveryMethod,
             Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        model.addAttribute("announcements", announcementService.search(keywords, condition, geoZone, deliveryInPerson));
+        model.addAttribute("announcements", announcementService.search(keywords, condition, geoZone, deliveryMethod));
         model.addAttribute("conditions", Condition.values());
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
@@ -97,5 +102,45 @@ public class WebController {
         model.addAttribute("conditions", Condition.values());
 
         return "search"; 
+    }
+
+    @GetMapping("/searches")
+    public String mySearchesPage(Model model) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        model.addAttribute("savedSearches", searchService.findByUserId(user.getId()));
+        model.addAttribute("activePage", "searches");
+        
+        return "searches"; 
+    }
+
+    @GetMapping("/searches/{searchId}")
+    public String viewSavedSearch(
+            @PathVariable UUID searchId,
+            Model model) {
+        
+        Search savedSearch = searchService.findById(searchId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        List<Announcement> results = announcementService.search(
+                savedSearch.getKeywords(),
+                savedSearch.getCondition(),
+                savedSearch.getGeoZone(),
+                savedSearch.getDeliveryMethod()
+        );
+
+        model.addAttribute("announcements", results);
+        model.addAttribute("savedSearch", savedSearch);
+        model.addAttribute("conditions", Condition.values());
+        
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        UserEntity user = userRepository.findByUsername(auth.getName()).orElse(null);
+        model.addAttribute("currentUserId", user != null ? user.getId() : null);
+
+        return "announcement-list";
     }
 }
