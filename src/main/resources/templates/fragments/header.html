@@ -101,6 +101,13 @@
           Announcements
         </a>
         <a
+          href="/bundles"
+          class="nav-link"
+          th:classappend="${activePage == 'bundles'} ? 'active' : ''"
+        >
+          Bundles
+        </a>
+        <a
           href="/search"
           class="nav-link"
           th:classappend="${activePage == 'search'} ? 'active' : ''"

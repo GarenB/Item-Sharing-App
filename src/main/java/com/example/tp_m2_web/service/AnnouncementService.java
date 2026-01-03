@@ -30,7 +30,8 @@ public class AnnouncementService {
     private final AnnouncementMapper mapper;
     private final UserRepository userRepository;
 
-    public AnnouncementService(AnnouncementRepository repository, AnnouncementMapper mapper, UserRepository userRepository) {
+    public AnnouncementService(AnnouncementRepository repository, AnnouncementMapper mapper,
+            UserRepository userRepository) {
         this.repository = repository;
         this.mapper = mapper;
         this.userRepository = userRepository;
@@ -75,7 +76,7 @@ public List<Announcement> search(List<String> keywords, Condition condition, Str
     public Announcement create(AnnouncementCreateDTO dto, String username) {
         Assert.notNull(dto, "Announcement dto cannot be null");
         UserEntity user = userRepository.findByUsername(username)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         Announcement announcement = mapper.toDomain(dto);
         announcement.setUserId(user.getId());
         return fromEntity(repository.save(toEntity(announcement)));
@@ -83,7 +84,7 @@ public List<Announcement> search(List<String> keywords, Condition condition, Str
 
     private Announcement verifyAnnouncementOwnership(UUID announcementId, UUID userId) {
         Announcement existing = findById(announcementId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found"));
 
         if (!existing.getUserId().equals(userId)) {
             throw new AccessDeniedException("Forbidden");
@@ -109,8 +110,9 @@ public List<Announcement> search(List<String> keywords, Condition condition, Str
         repository.deleteById(id);
     }
 
-    private AnnouncementEntity toEntity(Announcement announcement) {
-        if ( announcement == null ) return null;
+    protected AnnouncementEntity toEntity(Announcement announcement) {
+        if (announcement == null)
+            return null;
         var entity = new AnnouncementEntity();
         entity.setId(announcement.getId());
         entity.setTitle(announcement.getTitle());
@@ -124,8 +126,9 @@ public List<Announcement> search(List<String> keywords, Condition condition, Str
         return entity;
     }
 
-    private Announcement fromEntity(AnnouncementEntity entity) {
-        if ( entity == null ) return null;
+    protected Announcement fromEntity(AnnouncementEntity entity) {
+        if (entity == null)
+            return null;
         Announcement announcement = new Announcement(
                 entity.getTitle(),
                 entity.getDescription(),
@@ -134,9 +137,21 @@ public List<Announcement> search(List<String> keywords, Condition condition, Str
                 entity.getPublicationDate(),
                 entity.getGeoZone(),
                 entity.getDeliveryInPerson(),
-                entity.getUserId()
-        );
+                entity.getUserId());
         announcement.setId(entity.getId());
         return announcement;
     }
+
+    public List<Announcement> findAnnouncementsOfUser(String username) {
+        Assert.notNull(username, "username cannot be null");
+
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        return repository.findByUserId(user.getId())
+                .stream()
+                .map(this::fromEntity)
+                .collect(Collectors.toList());
+    }
+
 }
