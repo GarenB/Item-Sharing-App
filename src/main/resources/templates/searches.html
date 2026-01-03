@@ -121,6 +121,37 @@
       .btn-delete:hover {
         background: rgba(248, 113, 113, 0.1);
       }
+
+      /* Heart styles for Saved Searches */
+      .btn-favorite {
+        background: transparent;
+        border: none;
+        font-size: 1.4rem;
+        cursor: pointer;
+        transition: transform 0.2s ease, color 0.2s ease;
+        color: #94a3b8; /* Default Grey */
+        padding: 0;
+        line-height: 1;
+        z-index: 20; /* Ensure it stays above the card click area */
+      }
+
+      .btn-favorite:hover {
+        transform: scale(1.2);
+        color: #f87171;
+      }
+
+      .btn-favorite.active {
+        color: #f87171;
+        text-shadow: 0 0 10px rgba(248, 113, 113, 0.4);
+      }
+
+      /* Adjusting card header to fit the heart */
+      .card-top-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+      }
     </style>
   </head>
   <body>

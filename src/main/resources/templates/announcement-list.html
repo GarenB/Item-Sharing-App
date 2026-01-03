@@ -221,6 +221,26 @@
         border-color: #f87171 !important;
         color: #f87171 !important;
       }
+      .btn-favorite {
+        background: transparent;
+        border: none;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-favorite:hover {
+        transform: scale(1.2);
+        color: #f87171; /* Red color on hover */
+      }
+
+      .btn-favorite.active {
+        color: #f87171;
+      }
     </style>
   </head>
 
@@ -368,6 +388,15 @@
             gap: 0.5rem;
           "
         >
+          <button
+            th:if="${currentUserId != null}"
+            class="btn-favorite"
+            th:classappend="${#lists.contains(favoriteIds, a.id)} ? ' active' : ''"
+            th:attr="onclick=|toggleFavorite(this, '${currentUserId}', '${a.id}')|"
+            title="Favorite"
+          >
+            ❤
+          </button>
           <a
             th:href="@{'/announcements/edit/' + ${a.id}}"
             class="add-btn"
@@ -528,6 +557,37 @@
           notificationEnabled:
             document.getElementById("notificationEnabled").value === "true",
         };
+      }
+
+      async function toggleFavorite(button, userId, announcementId) {
+        try {
+          const response = await fetch(
+            `/api/users/${userId}/favorites/${announcementId}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          if (response.ok) {
+            button.classList.toggle("active");
+            if (button.classList.contains("active")) {
+              alert("Added to favorites!");
+            } else {
+              alert("Removed from favorites!");
+            }
+          } else {
+            const errorData = await response.json();
+            alert(
+              "Error: " + (errorData.message || "Could not update favorites.")
+            );
+          }
+        } catch (error) {
+          console.error("Favorite Error:", error);
+          alert("An error occurred while connecting to the server.");
+        }
       }
     </script>
   </body>

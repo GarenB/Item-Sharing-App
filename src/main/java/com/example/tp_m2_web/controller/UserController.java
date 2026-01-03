@@ -54,8 +54,8 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(mapper.toDTO(updated));
     }
 
-    @PostMapping("/favorites/{announcementId}")
-    public ResponseEntity<Void> toggleFavorite(@PathVariable UUID announcementId, @AuthenticationPrincipal UserDetails userDetails) {
+    @PostMapping("/{id}/favorites/{announcementId}")
+    public ResponseEntity<Void> toggleFavorite(@PathVariable UUID id, @PathVariable UUID announcementId, @AuthenticationPrincipal UserDetails userDetails) {
         service.toggleFavorite(userDetails.getUsername(), announcementId);
         return ResponseEntity.ok().build();
     }

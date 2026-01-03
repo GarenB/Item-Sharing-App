@@ -1,11 +1,15 @@
 package com.example.tp_m2_web.controller;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -53,12 +57,26 @@ public class WebController {
             @RequestParam(required = false) DeliveryMethod deliveryMethod,
             Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
+        boolean isAuthenticated = authentication != null && authentication.isAuthenticated() 
+                                && !(authentication instanceof AnonymousAuthenticationToken);
+
+        UUID currentUserId = null;
+        List<UUID> favoriteIds = Collections.emptyList();
+
+        if (isAuthenticated) {
+            String username = authentication.getName();
+            var userOpt = userRepository.findByUsername(username);
+            
+            if (userOpt.isPresent()) {
+                UserEntity user = userOpt.get();
+                currentUserId = user.getId();
+                favoriteIds = user.getFavoritesIds();
+            }
+        }
         model.addAttribute("announcements", announcementService.search(keywords, condition, geoZone, deliveryMethod));
         model.addAttribute("conditions", Condition.values());
-        model.addAttribute("currentUserId", userRepository.findByUsername(username)
-                .map(UserEntity::getId)
-                .orElse(null));
+        model.addAttribute("currentUserId", currentUserId);
+        model.addAttribute("favoriteIds", favoriteIds);
         return "announcement-list";
     }
 
@@ -132,6 +150,7 @@ public class WebController {
     @GetMapping("/searches/{searchId}")
     public String viewSavedSearch(
             @PathVariable UUID searchId,
+            @AuthenticationPrincipal UserDetails userDetails,
             Model model) {
 
         Search savedSearch = searchService.findById(searchId)
@@ -143,13 +162,14 @@ public class WebController {
                 savedSearch.getGeoZone(),
                 savedSearch.getDeliveryMethod());
 
+        UserEntity user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+
         model.addAttribute("announcements", results);
         model.addAttribute("savedSearch", savedSearch);
         model.addAttribute("conditions", Condition.values());
-
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        UserEntity user = userRepository.findByUsername(auth.getName()).orElse(null);
-        model.addAttribute("currentUserId", user != null ? user.getId() : null);
+        model.addAttribute("currentUserId", user.getId());
+        model.addAttribute("favoriteIds", user.getFavoritesIds() != null ? user.getFavoritesIds() : Collections.emptyList());
 
         return "announcement-list";
     }
