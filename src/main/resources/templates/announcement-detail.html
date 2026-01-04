@@ -10,6 +10,7 @@
       rel="stylesheet"
     />
     <link th:replace="~{fragments/header :: header-styles}" />
+    <link th:replace="~{fragments/contact-modal :: contact-styles}" />
 
     <style>
       :root {
@@ -133,6 +134,22 @@
       .btn-favorite.active {
         color: #f87171;
       }
+      .contact-btn {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        padding: 0.5rem 0.5rem;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+      }
+      .contact-btn:hover {
+        background: var(--accent);
+        color: #0f172a;
+        transform: scale(1.05);
+      }
     </style>
   </head>
   <body>
@@ -215,8 +232,16 @@
             Delete
           </button>
         </th:block>
+        <button 
+            th:if="${currentUserId != null and a.userId != currentUserId}" 
+            class="contact-btn" 
+            style="margin-left: auto"
+            th:attr="onclick='openContactModal(\'' + ${a.userId} + '\')'">
+            Contact Owner
+          </button>
       </div>
     </div>
+    <div th:replace="~{fragments/contact-modal :: contact-modal-body}"></div>
 
     <script th:inline="javascript">
       async function toggleFavoriteDetail(button, userId, announcementId) {
@@ -238,5 +263,6 @@
         }
       }
     </script>
+    <th:block th:replace="~{fragments/contact-modal :: contact-scripts}" />
   </body>
 </html>
