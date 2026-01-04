@@ -67,6 +67,7 @@ public class WebController {
 
         UUID currentUserId = null;
         List<UUID> favoriteIds = Collections.emptyList();
+        String loggedUsername = "";
 
         if (isAuthenticated) {
             String username = authentication.getName();
@@ -76,12 +77,14 @@ public class WebController {
                 UserEntity user = userOpt.get();
                 currentUserId = user.getId();
                 favoriteIds = user.getFavoritesIds();
+                loggedUsername = username;
             }
         }
         model.addAttribute("announcements", announcementService.search(keywords, condition, geoZone, deliveryMethod));
         model.addAttribute("conditions", Condition.values());
         model.addAttribute("currentUserId", currentUserId);
         model.addAttribute("favoriteIds", favoriteIds);
+        model.addAttribute("loggedUsername", loggedUsername);
         return "announcement-list";
     }
 
@@ -98,6 +101,7 @@ public class WebController {
             if (user != null) {
                 model.addAttribute("currentUserId", user.getId());
                 model.addAttribute("favoriteIds", user.getFavoritesIds());
+                model.addAttribute("loggedUsername", user.getUsername());
             }
         }
         return "announcement-detail";
@@ -112,6 +116,7 @@ public class WebController {
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
                 .orElse(null));
+        model.addAttribute("loggedUsername", username);
         return "create-announcement-form";
     }
 
@@ -126,6 +131,7 @@ public class WebController {
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
                 .orElse(null));
+        model.addAttribute("loggedUsername", username);
         return "edit-announcement-form";
     }
 
@@ -151,6 +157,7 @@ public class WebController {
         model.addAttribute("currentUserId", userOpt.map(UserEntity::getId).orElse(null));
         model.addAttribute("username", username);
         model.addAttribute("conditions", Condition.values());
+        model.addAttribute("loggedUsername", username);
 
         return "search";
     }
@@ -166,6 +173,7 @@ public class WebController {
         model.addAttribute("savedSearches", searchService.findByUserId(user.getId()));
         model.addAttribute("activePage", "searches");
         model.addAttribute("currentUserId", user != null ? user.getId() : null);
+        model.addAttribute("loggedUsername", username);
 
         return "searches";
     }
@@ -194,6 +202,7 @@ public class WebController {
         model.addAttribute("currentUserId", user.getId());
         model.addAttribute("favoriteIds",
                 user.getFavoritesIds() != null ? user.getFavoritesIds() : Collections.emptyList());
+        model.addAttribute("loggedUsername", userDetails.getUsername());
 
         return "announcement-list";
     }
@@ -209,6 +218,7 @@ public class WebController {
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
                 .orElse(null));
+        model.addAttribute("loggedUsername", username);
         return "create-bundle";
     }
 
@@ -223,6 +233,7 @@ public class WebController {
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
                 .orElse(null));
+        model.addAttribute("loggedUsername", username);
         return "bundles-list";
     }
 
@@ -238,6 +249,7 @@ public class WebController {
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
                 .orElse(null));
+        model.addAttribute("loggedUsername", username);
         return "messages-inbox";
     }
 
@@ -255,6 +267,7 @@ public class WebController {
         model.addAttribute("otherUserUsername", userRepository.findById(otherUserId)
                 .map(UserEntity::getUsername)
                 .orElse(null));
+        model.addAttribute("loggedUsername", username);
         return "messages-conversation";
     }
 
@@ -268,6 +281,7 @@ public class WebController {
         model.addAttribute("announcements", favoriteAnnouncements);
         model.addAttribute("activePage", "favorites");
         model.addAttribute("currentUserId", user != null ? user.getId() : null);
+        model.addAttribute("loggedUsername", user.getUsername());
         return "favorites";
     }
 }
