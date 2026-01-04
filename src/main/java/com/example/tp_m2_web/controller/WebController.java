@@ -1,6 +1,5 @@
 package com.example.tp_m2_web.controller;
 
-import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;

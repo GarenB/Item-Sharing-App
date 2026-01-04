@@ -1,9 +1,13 @@
 package com.example.tp_m2_web.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -132,5 +136,85 @@ public class UserControllerTest {
             verify(service, never()).create(any());
         }
 
+    }
+
+    @Nested
+    class Find {
+        @Test
+        void getUserById_ShouldReturnUser_WhenExists() throws Exception {
+            UUID id = UUID.randomUUID();
+            User user = mock(User.class);
+            var responseDTO = new com.example.tp_m2_web.dto.UserResponseDTO(id, "Jane Doe", "jane@example.com",
+                    java.util.List.of());
+
+            when(service.findById(id)).thenReturn(java.util.Optional.of(user));
+            when(userMapper.toDTO(user)).thenReturn(responseDTO);
+
+            mockMvc.perform(get("/api/users/{id}", id))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.username").value("Jane Doe"));
+
+            verify(service).findById(id);
+        }
+
+        @Test
+        void getUserById_ShouldReturn404_WhenNotFound() throws Exception {
+            UUID id = UUID.randomUUID();
+            when(service.findById(id)).thenReturn(java.util.Optional.empty());
+
+            mockMvc.perform(get("/api/users/{id}", id))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Nested
+    class Update {
+        @Test
+        @org.springframework.security.test.context.support.WithMockUser(username = "jane@example.com")
+        void update_ShouldReturn200_WhenValid() throws Exception {
+            UUID id = UUID.randomUUID();
+            var dto = new UserCreateDTO("Jane Updated", "jane@example.com", "newpassword123");
+            var json = objectMapper.writeValueAsString(dto);
+            User updatedUser = mock(User.class);
+
+            when(service.update(eq(id), any(), anyString())).thenReturn(updatedUser);
+            when(userMapper.toDTO(updatedUser)).thenReturn(new com.example.tp_m2_web.dto.UserResponseDTO(id,
+                    "Jane Updated", "jane@example.com", java.util.List.of()));
+
+            mockMvc.perform(put("/api/users/{id}", id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.username").value("Jane Updated"));
+        }
+    }
+
+    @Nested
+    class Favorites {
+        @Test
+        @org.springframework.security.test.context.support.WithMockUser(username = "jane@example.com")
+        void toggleFavorite_ShouldReturn200() throws Exception {
+            UUID userId = UUID.randomUUID();
+            UUID annId = UUID.randomUUID();
+
+            mockMvc.perform(post("/api/users/{id}/favorites/{announcementId}", userId, annId))
+                    .andExpect(status().isOk());
+
+            verify(service).toggleFavorite(eq("jane@example.com"), eq(annId));
+        }
+    }
+
+    @Nested
+    class Delete {
+        @Test
+        @org.springframework.security.test.context.support.WithMockUser(username = "jane@example.com")
+        void delete_ShouldReturn204() throws Exception {
+            UUID id = UUID.randomUUID();
+
+            mockMvc.perform(delete("/api/users/{id}", id))
+                    .andExpect(status().isNoContent());
+
+            verify(service).delete(eq(id), anyString());
+        }
     }
 }
