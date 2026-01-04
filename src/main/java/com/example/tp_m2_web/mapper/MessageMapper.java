@@ -1,22 +1,26 @@
 package com.example.tp_m2_web.mapper;
 
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
+import org.springframework.stereotype.Component;
 
 import com.example.tp_m2_web.domain.Message;
 import com.example.tp_m2_web.dto.MessageCreateDTO;
 import com.example.tp_m2_web.dto.MessageResponseDTO;
 
-@Mapper(componentModel = "spring")
-public interface MessageMapper {
+@Component
+public class MessageMapper {
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "senderId", ignore = true)
-    @Mapping(target = "sentAt", ignore = true)
-    Message updateFromDto(MessageCreateDTO dto, @MappingTarget Message existing);
+    public Message updateFromDto(MessageCreateDTO dto, Message existing) {
+        if ( dto == null ) {
+            return existing;
+        }
 
-    default MessageResponseDTO toDTO(Message message, String senderUsername, String receiverUsername) {
+        existing.setReceiverId( dto.receiverId() );
+        existing.setContent( dto.content() );
+
+        return existing;
+    }
+
+    public MessageResponseDTO toDTO(Message message, String senderUsername, String receiverUsername) {
         return new MessageResponseDTO(
                 message.getId(),
                 message.getSenderId(),
@@ -27,8 +31,16 @@ public interface MessageMapper {
                 message.getSentAt());
     }
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "senderId", ignore = true)
-    @Mapping(target = "sentAt", ignore = true)
-    Message toDomain(MessageCreateDTO dto);
+    public Message toDomain(MessageCreateDTO dto) {
+        if ( dto == null ) {
+            return null;
+        }
+
+        Message message = new Message();
+
+        message.setReceiverId( dto.receiverId() );
+        message.setContent( dto.content() );
+
+        return message;
+    }
 }
