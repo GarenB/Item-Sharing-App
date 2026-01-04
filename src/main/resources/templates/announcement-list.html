@@ -404,6 +404,7 @@
     <div class="announcements" id="announcementsList">
       <div class="card" th:each="a : ${announcements}">
         <div
+          th:if="${currentUserId != null}"
           style="
             position: absolute;
             top: 1rem;
@@ -421,27 +422,29 @@
           >
             ❤
           </button>
-          <a
-            th:href="@{'/announcements/edit/' + ${a.id}}"
-            class="add-btn"
-            style="padding: 0.3rem 0.7rem; font-size: 0.8rem"
-            >Edit</a
-          >
-          <button
-            class="add-btn"
-            th:attr="data-id=${a.id}"
-            onclick="deleteAnnouncement(this)"
-            style="
-              padding: 0.3rem 0.7rem;
-              font-size: 0.8rem;
-              background-color: #f87171;
-              border: none;
-              color: white;
-              cursor: pointer;
-            "
-          >
-            Delete
-          </button>
+          <div th:if="${a.userId == currentUserId}">
+            <a
+              th:href="@{'/announcements/edit/' + ${a.id}}"
+              class="add-btn"
+              style="padding: 0.3rem 0.7rem; font-size: 0.8rem"
+              >Edit</a
+            >
+            <button
+              class="add-btn"
+              th:attr="data-id=${a.id}"
+              onclick="deleteAnnouncement(this)"
+              style="
+                padding: 0.3rem 0.7rem;
+                font-size: 0.8rem;
+                background-color: #f87171;
+                border: none;
+                color: white;
+                cursor: pointer;
+              "
+            >
+              Delete
+            </button>
+          </div>
         </div>
 
         <div class="card-header">
@@ -469,18 +472,21 @@
         </div>
         <div class="footer">
           <div class="delivery-info">
-            <span style="font-size: 0.7rem; color: var(--text-muted)">Delivery</span>
+            <span style="font-size: 0.7rem; color: var(--text-muted)"
+              >Delivery</span
+            >
             <span
-                class="badge"
-                th:classappend="${a.deliveryInPerson} ? '' : ' false'"
-                th:text="${a.deliveryInPerson} ? 'In Person' : 'Shipped'"
+              class="badge"
+              th:classappend="${a.deliveryInPerson} ? '' : ' false'"
+              th:text="${a.deliveryInPerson} ? 'In Person' : 'Shipped'"
             ></span>
           </div>
-          
-          <button 
-            th:if="${currentUserId != null and a.userId != currentUserId}" 
-            class="contact-btn" 
-            th:attr="onclick='openContactModal(\'' + ${a.userId} + '\')'">
+
+          <button
+            th:if="${currentUserId != null and a.userId != currentUserId}"
+            class="contact-btn"
+            th:attr="onclick='openContactModal(\'' + ${a.userId} + '\')'"
+          >
             Contact Owner
           </button>
         </div>
@@ -615,11 +621,6 @@
 
           if (response.ok) {
             button.classList.toggle("active");
-            if (button.classList.contains("active")) {
-              alert("Added to favorites!");
-            } else {
-              alert("Removed from favorites!");
-            }
           } else {
             const errorData = await response.json();
             alert(

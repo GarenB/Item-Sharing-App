@@ -250,6 +250,7 @@ public class WebController {
                 .map(UserEntity::getId)
                 .orElse(null));
         model.addAttribute("loggedUsername", username);
+        model.addAttribute("activePage", "messages");
         return "messages-inbox";
     }
 
