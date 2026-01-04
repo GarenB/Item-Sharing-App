@@ -1,5 +1,6 @@
 package com.example.tp_m2_web.domain;
 
+import java.util.List;
 import java.util.UUID;
 
 public class User {
@@ -7,6 +8,7 @@ public class User {
     private String username;
     private String email;
     private String password;
+    private List<UUID> favoritesIds;
 
     public UUID getId() {
         return id;
@@ -33,9 +35,18 @@ public class User {
         this.password = password;
     }
 
-    public User(String username, String email, String password) {
+    public List<UUID> getFavoritesIds() {
+        return favoritesIds;
+    }
+
+    public void setFavoritesIds(List<UUID> favoritesIds) {
+        this.favoritesIds = favoritesIds;
+    }
+
+    public User(String username, String email, String password, List<UUID> favoritesIds) {
         this.username = username;
         this.email = email;
         this.password = password;
+        this.favoritesIds = favoritesIds;
     }
 }

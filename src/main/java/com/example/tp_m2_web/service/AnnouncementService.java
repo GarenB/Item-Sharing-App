@@ -29,12 +29,13 @@ public class AnnouncementService {
     private final AnnouncementRepository repository;
     private final AnnouncementMapper mapper;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
-    public AnnouncementService(AnnouncementRepository repository, AnnouncementMapper mapper,
-            UserRepository userRepository) {
+    public AnnouncementService(AnnouncementRepository repository, AnnouncementMapper mapper, UserRepository userRepository, NotificationService notificationService) {
         this.repository = repository;
         this.mapper = mapper;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     public Optional<Announcement> findById(UUID id) {
@@ -79,7 +80,9 @@ public List<Announcement> search(List<String> keywords, Condition condition, Str
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         Announcement announcement = mapper.toDomain(dto);
         announcement.setUserId(user.getId());
-        return fromEntity(repository.save(toEntity(announcement)));
+        Announcement created = fromEntity(repository.save(toEntity(announcement)));
+        notificationService.processNewAnnouncement(created);
+        return created;
     }
 
     private Announcement verifyAnnouncementOwnership(UUID announcementId, UUID userId) {
@@ -150,6 +153,20 @@ public List<Announcement> search(List<String> keywords, Condition condition, Str
 
         return repository.findByUserId(user.getId())
                 .stream()
+                .map(this::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    public List<Announcement> findAllByIds(List<UUID> ids) {
+        Assert.notNull(ids, "ids list cannot be null");
+        
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+
+        Iterable<AnnouncementEntity> entities = repository.findAllById(ids);
+
+        return StreamSupport.stream(entities.spliterator(), false)
                 .map(this::fromEntity)
                 .collect(Collectors.toList());
     }

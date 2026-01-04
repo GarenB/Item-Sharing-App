@@ -51,7 +51,7 @@ public class UserControllerTest {
 
             when(service.create(any())).thenReturn(Mockito.mock(User.class));
 
-            mockMvc.perform(post("/users")
+            mockMvc.perform(post("/api/users")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json))
                     .andExpect(status().isCreated());
@@ -64,7 +64,7 @@ public class UserControllerTest {
             var user = new UserCreateDTO("", "email@example.com", "password123");
             var json = objectMapper.writeValueAsString(user);
 
-            mockMvc.perform(post("/users")
+            mockMvc.perform(post("/api/users")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json))
                     .andExpect(status().isBadRequest());
@@ -79,7 +79,7 @@ public class UserControllerTest {
 
             doThrow(new UserAlreadyExistsException()).when(service).create(any());
 
-            mockMvc.perform(post("/users")
+            mockMvc.perform(post("/api/users")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json))
                     .andExpect(status().isConflict());
@@ -89,7 +89,7 @@ public class UserControllerTest {
 
         @Test
         void mustReturn415WhenContentTypeIsNotJson() throws Exception {
-            mockMvc.perform(post("/users")
+            mockMvc.perform(post("/api/users")
                     .contentType(MediaType.TEXT_PLAIN)
                     .content("hello"))
                     .andExpect(status().isUnsupportedMediaType());
@@ -102,7 +102,7 @@ public class UserControllerTest {
             var user = new UserCreateDTO("Jane Doe", "jane@example.com", "123");
             var json = objectMapper.writeValueAsString(user);
 
-            mockMvc.perform(post("/users")
+            mockMvc.perform(post("/api/users")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json))
                     .andExpect(status().isBadRequest());
@@ -115,7 +115,7 @@ public class UserControllerTest {
             var user = new UserCreateDTO("Jane Doe", "not-an-email", "securepwd");
             var json = objectMapper.writeValueAsString(user);
 
-            mockMvc.perform(post("/users")
+            mockMvc.perform(post("/api/users")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json))
                     .andExpect(status().isBadRequest());
@@ -125,7 +125,7 @@ public class UserControllerTest {
 
         @Test
         void mustReturn400WhenBodyIsMissing() throws Exception {
-            mockMvc.perform(post("/users")
+            mockMvc.perform(post("/api/users")
                     .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isBadRequest());
 

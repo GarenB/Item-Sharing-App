@@ -25,7 +25,7 @@ import com.example.tp_m2_web.service.UserService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/api/users")
 public class UserController {
     private final UserService service;
     private final UserMapper mapper;
@@ -52,6 +52,12 @@ public class UserController {
     public ResponseEntity<UserResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid UserCreateDTO dto, @AuthenticationPrincipal UserDetails userDetails) {
         User updated = service.update(id, dto, userDetails.getUsername());
         return ResponseEntity.status(HttpStatus.OK).body(mapper.toDTO(updated));
+    }
+
+    @PostMapping("/{id}/favorites/{announcementId}")
+    public ResponseEntity<Void> toggleFavorite(@PathVariable UUID id, @PathVariable UUID announcementId, @AuthenticationPrincipal UserDetails userDetails) {
+        service.toggleFavorite(userDetails.getUsername(), announcementId);
+        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}")

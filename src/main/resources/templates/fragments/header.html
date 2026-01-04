@@ -108,19 +108,20 @@
           Bundles
         </a>
         <a
-          href="/search"
-          class="nav-link"
-          th:classappend="${activePage == 'search'} ? 'active' : ''"
-        >
-          Search
-        </a>
-        <a
           th:if="${currentUserId != null}"
           href="/searches"
           class="nav-link"
           th:classappend="${activePage == 'searches'} ? 'active' : ''"
         >
           Searches
+        </a>
+        <a
+          th:if="${currentUserId != null}"
+          th:href="@{'/users/' + ${currentUserId} + '/favorites'}"
+          class="nav-link"
+          th:classappend="${activePage == 'favorites'} ? 'active' : ''"
+        >
+          Favorites
         </a>
       </div>
 

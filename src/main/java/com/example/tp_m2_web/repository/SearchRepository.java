@@ -9,4 +9,5 @@ import com.example.tp_m2_web.model.SearchEntity;
 
 public interface SearchRepository extends JpaRepository<SearchEntity, UUID> {
     List<SearchEntity> findByUserId(UUID userId);
+    List<SearchEntity> findByNotificationEnabledTrue();
 }
