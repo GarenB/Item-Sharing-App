@@ -35,7 +35,6 @@ public class AnnouncementEntity {
     private UUID userId;
 
     @ManyToOne
-    // bundle id is saved in each announcement
     @JoinColumn(name = "bundle_id")
     private BundleEntity bundle;
 
