@@ -142,7 +142,7 @@
 
     <div th:if="${bundles != null}" class="bundles">
         <div class="bundle-card" th:each="b, stat : ${bundles}">
-            <div class="bundle-card-header" style="display: flex; height: 15%">
+            <div class="bundle-card-header" style="display: flex; height: auto">
                 <h2 class="bundle-title" th:text="'Bundle #' + ${stat.count}"></h2>
                 <button 
                     th:if="${currentUserId != null and b.userId != currentUserId}" 
