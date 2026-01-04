@@ -55,6 +55,29 @@ public class MessageService {
                                 receiver.getUsername());
         }
 
+        public MessageResponseDTO sendNotificationMessage(MessageCreateDTO dto) {
+                Assert.notNull(dto, "Message dto cannot be null");
+
+                UserEntity sender = userRepository.findByUsername("System")
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR));
+
+                UserEntity receiver = userRepository.findById(dto.receiverId())
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                                "Receiver not found"));
+
+                Message message = mapper.toDomain(dto);
+                message.setSenderId(sender.getId());
+                message.setReceiverId(receiver.getId());
+                message.setSentAt(LocalDateTime.now());
+
+                MessageEntity saved = repository.save(toEntity(message));
+
+                return mapper.toDTO(
+                                fromEntity(saved),
+                                sender.getUsername(),
+                                receiver.getUsername());
+        }
+
         public List<MessageResponseDTO> getConversation(String username, UUID otherUserId) {
                 Assert.notNull(otherUserId, "otherUserId cannot be null");
 

@@ -1,6 +1,5 @@
 package com.example.tp_m2_web.controller;
 
-import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -144,22 +143,6 @@ public class WebController {
     public String signUpPage(Model model) {
         model.addAttribute("user", new UserEntity());
         return "user-sign-up-form";
-    }
-
-    @GetMapping("/search")
-    public String searchPage(Model model) {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-
-        var userOpt = userRepository.findByUsername(username);
-
-        model.addAttribute("activePage", "search");
-        model.addAttribute("currentUserId", userOpt.map(UserEntity::getId).orElse(null));
-        model.addAttribute("username", username);
-        model.addAttribute("conditions", Condition.values());
-        model.addAttribute("loggedUsername", username);
-
-        return "search";
     }
 
     @GetMapping("/searches")
