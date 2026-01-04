@@ -191,10 +191,24 @@ public class WebController {
         List<MessageResponseDTO> messages = messageService.getInbox(username);
 
         model.addAttribute("messages", messages);
+        return "messages-inbox";
+    }
+
+    @GetMapping("/messages/conversation/{otherUserId}")
+    public String getConversationPage(@PathVariable UUID otherUserId, Model model) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        List<MessageResponseDTO> conversation = messageService.getConversation(username, otherUserId);
+
+        model.addAttribute("otherUserId", otherUserId);
+        model.addAttribute("conversation", conversation);
         model.addAttribute("currentUserId", userRepository.findByUsername(username)
                 .map(UserEntity::getId)
                 .orElse(null));
-        return "messages-inbox";
+        model.addAttribute("otherUserUsername", userRepository.findById(otherUserId)
+                .map(UserEntity::getUsername)
+                .orElse(null));
+        return "messages-conversation";
     }
 
 }
