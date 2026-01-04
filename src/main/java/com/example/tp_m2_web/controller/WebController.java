@@ -235,6 +235,9 @@ public class WebController {
         List<MessageResponseDTO> messages = messageService.getInbox(username);
 
         model.addAttribute("messages", messages);
+        model.addAttribute("currentUserId", userRepository.findByUsername(username)
+                .map(UserEntity::getId)
+                .orElse(null));
         return "messages-inbox";
     }
 
