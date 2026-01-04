@@ -1,5 +1,6 @@
 package com.example.tp_m2_web.controller;
 
+import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -20,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.tp_m2_web.domain.Announcement;
 import com.example.tp_m2_web.domain.Bundle;
 import com.example.tp_m2_web.domain.Search;
+import com.example.tp_m2_web.dto.MessageResponseDTO;
 import com.example.tp_m2_web.domain.User;
 import com.example.tp_m2_web.model.Condition;
 import com.example.tp_m2_web.model.DeliveryMethod;
@@ -28,6 +30,7 @@ import com.example.tp_m2_web.repository.UserRepository;
 import com.example.tp_m2_web.service.AnnouncementService;
 import com.example.tp_m2_web.service.BundleService;
 import com.example.tp_m2_web.service.SearchService;
+import com.example.tp_m2_web.service.MessageService;
 import com.example.tp_m2_web.service.UserService;
 
 @Controller
@@ -38,14 +41,16 @@ public class WebController {
     private final SearchService searchService;
     private final BundleService bundleService;
     private final UserService userService;
+    private final MessageService messageService;
 
     public WebController(AnnouncementService announcementService, SearchService searchService,
             UserRepository userRepository,
-            BundleService bundleService, UserService userService) {
+            BundleService bundleService, UserService userService, MessageService messageService) {
         this.announcementService = announcementService;
         this.userRepository = userRepository;
         this.searchService = searchService;
         this.bundleService = bundleService;
+        this.messageService = messageService;
         this.userService = userService;
     }
 
@@ -57,8 +62,8 @@ public class WebController {
             @RequestParam(required = false) DeliveryMethod deliveryMethod,
             Model model) {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAuthenticated = authentication != null && authentication.isAuthenticated() 
-                                && !(authentication instanceof AnonymousAuthenticationToken);
+        boolean isAuthenticated = authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
 
         UUID currentUserId = null;
         List<UUID> favoriteIds = Collections.emptyList();
@@ -66,7 +71,7 @@ public class WebController {
         if (isAuthenticated) {
             String username = authentication.getName();
             var userOpt = userRepository.findByUsername(username);
-            
+
             if (userOpt.isPresent()) {
                 UserEntity user = userOpt.get();
                 currentUserId = user.getId();
@@ -81,10 +86,11 @@ public class WebController {
     }
 
     @GetMapping("/announcements/{id}")
-    public String viewAnnouncement(@PathVariable UUID id, Model model, @AuthenticationPrincipal UserDetails userDetails) {
+    public String viewAnnouncement(@PathVariable UUID id, Model model,
+            @AuthenticationPrincipal UserDetails userDetails) {
         Announcement announcement = announcementService.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        
+
         model.addAttribute("a", announcement);
 
         if (userDetails != null) {
@@ -186,7 +192,8 @@ public class WebController {
         model.addAttribute("savedSearch", savedSearch);
         model.addAttribute("conditions", Condition.values());
         model.addAttribute("currentUserId", user.getId());
-        model.addAttribute("favoriteIds", user.getFavoritesIds() != null ? user.getFavoritesIds() : Collections.emptyList());
+        model.addAttribute("favoriteIds",
+                user.getFavoritesIds() != null ? user.getFavoritesIds() : Collections.emptyList());
 
         return "announcement-list";
     }
@@ -217,6 +224,38 @@ public class WebController {
                 .map(UserEntity::getId)
                 .orElse(null));
         return "bundles-list";
+    }
+
+    @GetMapping("/messages/inbox")
+    public String inbox(Model model) {
+
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+
+        List<MessageResponseDTO> messages = messageService.getInbox(username);
+
+        model.addAttribute("messages", messages);
+        model.addAttribute("currentUserId", userRepository.findByUsername(username)
+                .map(UserEntity::getId)
+                .orElse(null));
+        return "messages-inbox";
+    }
+
+    @GetMapping("/messages/conversation/{otherUserId}")
+    public String getConversationPage(@PathVariable UUID otherUserId, Model model) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        List<MessageResponseDTO> conversation = messageService.getConversation(username, otherUserId);
+
+        model.addAttribute("otherUserId", otherUserId);
+        model.addAttribute("conversation", conversation);
+        model.addAttribute("currentUserId", userRepository.findByUsername(username)
+                .map(UserEntity::getId)
+                .orElse(null));
+        model.addAttribute("otherUserUsername", userRepository.findById(otherUserId)
+                .map(UserEntity::getUsername)
+                .orElse(null));
+        return "messages-conversation";
     }
 
     @GetMapping("/users/{userId}/favorites")

@@ -123,6 +123,14 @@
         >
           Favorites
         </a>
+        <a
+          th:if="${currentUserId != null}"
+          href="/messages/inbox"
+          class="nav-link"
+          th:classappend="${activePage == 'favorites'} ? 'active' : ''"
+        >
+          Inbox
+        </a>
       </div>
 
       <div class="auth-actions" style="position: static">
