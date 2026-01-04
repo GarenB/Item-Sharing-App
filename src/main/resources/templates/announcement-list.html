@@ -248,7 +248,10 @@
       .modal-overlay {
         display: none;
         position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
         background: rgba(0, 0, 0, 0.75);
         backdrop-filter: blur(8px);
         z-index: 9999;
@@ -266,8 +269,14 @@
         animation: fadeIn 0.3s ease-out;
       }
       @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
       }
       .modal-header {
         margin-bottom: 1.5rem;
@@ -455,7 +464,7 @@
     <div class="announcements" id="announcementsList">
       <div class="card" th:each="a : ${announcements}">
         <div
-          th:if="${a.userId == currentUserId}"
+          th:if="${currentUserId != null}"
           style="
             position: absolute;
             top: 1rem;
@@ -473,27 +482,29 @@
           >
             ❤
           </button>
-          <a
-            th:href="@{'/announcements/edit/' + ${a.id}}"
-            class="add-btn"
-            style="padding: 0.3rem 0.7rem; font-size: 0.8rem"
-            >Edit</a
-          >
-          <button
-            class="add-btn"
-            th:attr="data-id=${a.id}"
-            onclick="deleteAnnouncement(this)"
-            style="
-              padding: 0.3rem 0.7rem;
-              font-size: 0.8rem;
-              background-color: #f87171;
-              border: none;
-              color: white;
-              cursor: pointer;
-            "
-          >
-            Delete
-          </button>
+          <div th:if="${a.userId == currentUserId}">
+            <a
+              th:href="@{'/announcements/edit/' + ${a.id}}"
+              class="add-btn"
+              style="padding: 0.3rem 0.7rem; font-size: 0.8rem"
+              >Edit</a
+            >
+            <button
+              class="add-btn"
+              th:attr="data-id=${a.id}"
+              onclick="deleteAnnouncement(this)"
+              style="
+                padding: 0.3rem 0.7rem;
+                font-size: 0.8rem;
+                background-color: #f87171;
+                border: none;
+                color: white;
+                cursor: pointer;
+              "
+            >
+              Delete
+            </button>
+          </div>
         </div>
 
         <div class="card-header">
@@ -516,18 +527,21 @@
         </div>
         <div class="footer">
           <div class="delivery-info">
-            <span style="font-size: 0.7rem; color: var(--text-muted)">Delivery</span>
+            <span style="font-size: 0.7rem; color: var(--text-muted)"
+              >Delivery</span
+            >
             <span
-                class="badge"
-                th:classappend="${a.deliveryInPerson} ? '' : ' false'"
-                th:text="${a.deliveryInPerson} ? 'In Person' : 'Shipped'"
+              class="badge"
+              th:classappend="${a.deliveryInPerson} ? '' : ' false'"
+              th:text="${a.deliveryInPerson} ? 'In Person' : 'Shipped'"
             ></span>
           </div>
-          
-          <button 
-            th:if="${currentUserId != null and a.userId != currentUserId}" 
-            class="contact-btn" 
-            th:attr="onclick='openContactModal(\'' + ${a.userId} + '\')'">
+
+          <button
+            th:if="${currentUserId != null and a.userId != currentUserId}"
+            class="contact-btn"
+            th:attr="onclick='openContactModal(\'' + ${a.userId} + '\')'"
+          >
             Contact Owner
           </button>
         </div>
@@ -538,10 +552,31 @@
       <div class="modal-content">
         <div class="modal-header">Send a Message</div>
         <input type="hidden" id="recipientId" />
-        <textarea id="messageContent" class="message-textarea" placeholder="Type your message here..."></textarea>
+        <textarea
+          id="messageContent"
+          class="message-textarea"
+          placeholder="Type your message here..."
+        ></textarea>
         <div class="modal-actions">
-          <button onclick="closeContactModal()" class="save-search-btn" style="background: transparent; margin: 0; width: auto; padding: 0.8rem 1.5rem">Cancel</button>
-          <button onclick="submitMessage()" class="search-btn" style="width: auto; padding: 0.8rem 1.5rem">Send Message</button>
+          <button
+            onclick="closeContactModal()"
+            class="save-search-btn"
+            style="
+              background: transparent;
+              margin: 0;
+              width: auto;
+              padding: 0.8rem 1.5rem;
+            "
+          >
+            Cancel
+          </button>
+          <button
+            onclick="submitMessage()"
+            class="search-btn"
+            style="width: auto; padding: 0.8rem 1.5rem"
+          >
+            Send Message
+          </button>
         </div>
       </div>
     </div>
@@ -577,50 +612,50 @@
         }
       });
 
-      const contactModal = document.getElementById('contactModal');
-      const recipientInput = document.getElementById('recipientId');
-      const messageTextarea = document.getElementById('messageContent');
+      const contactModal = document.getElementById("contactModal");
+      const recipientInput = document.getElementById("recipientId");
+      const messageTextarea = document.getElementById("messageContent");
 
       function openContactModal(ownerId) {
-          recipientInput.value = ownerId;
-          contactModal.style.display = 'flex';
-          messageTextarea.focus();
+        recipientInput.value = ownerId;
+        contactModal.style.display = "flex";
+        messageTextarea.focus();
       }
 
       function closeContactModal() {
-          contactModal.style.display = 'none';
-          messageTextarea.value = '';
+        contactModal.style.display = "none";
+        messageTextarea.value = "";
       }
 
       window.onclick = (event) => {
-          if (event.target == contactModal) closeContactModal();
-      }
+        if (event.target == contactModal) closeContactModal();
+      };
 
       async function submitMessage() {
-          const receiverId = recipientInput.value;
-          const content = messageTextarea.value.trim();
+        const receiverId = recipientInput.value;
+        const content = messageTextarea.value.trim();
 
-          if (!content) {
-              alert("Please enter a message.");
-              return;
+        if (!content) {
+          alert("Please enter a message.");
+          return;
+        }
+
+        try {
+          const response = await fetch("http://localhost:8080/api/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ receiverId, content }),
+          });
+
+          if (response.ok) {
+            closeContactModal();
+          } else {
+            alert("Failed to send message.");
           }
-
-          try {
-              const response = await fetch("http://localhost:8080/api/messages", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ receiverId, content }),
-              });
-
-              if (response.ok) {
-                  closeContactModal();
-              } else {
-                  alert("Failed to send message.");
-              }
-          } catch (error) {
-              console.error("Error:", error);
-              alert("A network error occurred.");
-          }
+        } catch (error) {
+          console.error("Error:", error);
+          alert("A network error occurred.");
+        }
       }
 
       function deleteAnnouncement(button) {
@@ -718,11 +753,6 @@
 
           if (response.ok) {
             button.classList.toggle("active");
-            if (button.classList.contains("active")) {
-              alert("Added to favorites!");
-            } else {
-              alert("Removed from favorites!");
-            }
           } else {
             const errorData = await response.json();
             alert(
